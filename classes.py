@@ -15,6 +15,14 @@ class piece():
             return("white")
         return("black")
 
+    def new_position(self, new_position, board_status):
+        print("Current Position: ", self.current_position)
+        print("Wanted New Position: ", new_position)
+        self.old_position = self.current_position
+        self.current_position = new_position
+        print("New Position: ", self.current_position)
+        return(self.old_position, self.current_position)
+
     @classmethod
     def position_within_board(cls, position):
         return((0 <= position[0] < 8) & (0 <= position[1] < 8))
@@ -79,14 +87,6 @@ class rook(piece):
                   self.pieces_different_colors_bool)
             return(self.rook_movement_bool & self.positions_inbetween_bool & self.pieces_different_colors_bool)
 
-    def new_position(self, new_position, board_status):
-        print("Current Position: ", self.current_position)
-        print("Wanted New Position: ", new_position)
-        self.old_position = self.current_position
-        self.current_position = new_position
-        print("New Position: ", self.current_position)
-        return(self.old_position, self.current_position)
-
 
 class knight(piece):
     def __init__(self, name, current_position, status, color, symbol):
@@ -119,11 +119,3 @@ class knight(piece):
             print("** Pieces are of different color? :",
                   self.pieces_different_colors_bool)
             return(self.knight_movement_bool & self.pieces_different_colors_bool)
-
-    def new_position(self, new_position, board_status):
-        print("Current Position: ", self.current_position)
-        print("Wanted New Position: ", new_position)
-        self.old_position = self.current_position
-        self.current_position = new_position
-        print("New Position: ", self.current_position)
-        return(self.old_position, self.current_position)
