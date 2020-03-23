@@ -9,6 +9,7 @@ rkw = cl.rook("rook_king_white", [0, 7], "Active", "white", 8)
 rqb = cl.rook("rook_queen_black", [7, 0], "Active", "black", 25)
 rkb = cl.rook("rook_king_black", [7, 7], "Active", "black", 32)
 kqw = cl.knight("knight_queen_white", [0, 1], "Active", "white", 2)
+bqw = cl.bishop("bishop_queen_white", [0, 2], "Active", "white", 3)
 
 all_pieces = [rqw, rkw, rqb, rkb]
 captured_pieces = []
@@ -18,8 +19,8 @@ turn = "white"
 brd = br.board()
 print(brd.squares)
 
-wanted_pos = [7, 0]
-piece_to_move = rqw
+wanted_pos = [2, 4]
+piece_to_move = bqw
 
 print("**********************************")
 print("Turn: ", turn)
@@ -36,8 +37,8 @@ num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
 print("**********************************")
 print("Turn: ", turn)
 print("Number of movements done: ", num_movements)
-wanted_pos = [2, 2]
-piece_to_move = kqw
+wanted_pos = [4, 2]
+piece_to_move = bqw
 num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
                                     brd, all_pieces, num_movements, turn, captured_pieces)
 print("**********************************")
