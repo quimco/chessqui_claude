@@ -85,9 +85,3 @@ class rook(piece):
         print("New Position: ", self.current_position)
         return(self.old_position, self.current_position)
 
-
-class rook_queen_white(rook):
-    def __init__(self, name, symbol, current_position, color):
-        super().__init__(name, current_position)
-        self.color = "white"
-        self.symbol = 1
