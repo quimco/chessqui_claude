@@ -38,6 +38,7 @@ class rook(piece):
         super().__init__(name,  current_position, status, color, symbol)
 
     def positions_inbetween(self, new_position, board_status):
+        # TODO: This can be simplified to look for coordinates between two pieces and find they are 0. For ALL PIECES one function
         # Check if there are pieces between current and new position:
         is_horitzontal = new_position[0] == self.current_position[0]
         if is_horitzontal:
@@ -46,18 +47,18 @@ class rook(piece):
             second = max(new_position[1], self.current_position[1])
             # bool_seq will only be True at end of loop if all squares are 0:
             bool_seq = True
-            for i in range(first+1, second-1):
+            for i in range(first+1, second):
                 bool_seq = bool_seq * \
-                    (board_status[i, self.current_position[0]] == 0)
+                    (board_status[self.current_position[0], i] == 0)
             return(bool_seq)
         else:
             # min and max in order rnage() to work properly
             first = min(new_position[0], self.current_position[0])
             second = max(new_position[0], self.current_position[0])
             bool_seq = True
-            for i in range(first+1, second-1):
+            for i in range(first+1, second):
                 bool_seq = bool_seq * \
-                    (board_status[i, self.current_position[0]] == 0)
+                    (board_status[i, self.current_position[1]] == 0)
             return(bool_seq)
 
     def new_position_posible(self, new_position, board_status):
