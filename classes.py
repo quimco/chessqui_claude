@@ -1,0 +1,93 @@
+# Define classes
+
+
+class piece():
+
+    def __init__(self, name, current_position, status, color, symbol):
+        self.name = name
+        self.current_position = current_position
+        self.status = "Active"
+        self.color = color
+        self.symbol = symbol
+
+    def get_color(self, symbol):
+        if symbol in range(1, 17):
+            return("white")
+        return("black")
+
+    @classmethod
+    def position_within_board(cls, position):
+        return((0 <= position[0] < 8) & (0 <= position[1] < 8))
+
+    @classmethod
+    def position_empty(cls, position, board_status):
+        return(board_status[position[0], position[1]] == 0)
+
+
+class rook(piece):
+
+    def __init__(self, name, current_position, status, color, symbol):
+        super().__init__(name,  current_position, status, color, symbol)
+
+    def positions_inbetween(self, new_position, board_status):
+        # Check if there are pieces between current and new position:
+        is_horitzontal = new_position[0] == self.current_position[0]
+        if is_horitzontal:
+            # min and max in order rnage() to work properly
+            first = min(new_position[1], self.current_position[1])
+            second = max(new_position[1], self.current_position[1])
+            # bool_seq will only be True at end of loop if all squares are 0:
+            bool_seq = True
+            for i in range(first+1, second-1):
+                bool_seq = bool_seq * \
+                    (board_status[i, self.current_position[0]] == 0)
+            return(bool_seq)
+        else:
+            # min and max in order rnage() to work properly
+            first = min(new_position[0], self.current_position[0])
+            second = max(new_position[0], self.current_position[0])
+            bool_seq = True
+            for i in range(first+1, second-1):
+                bool_seq = bool_seq * \
+                    (board_status[i, self.current_position[0]] == 0)
+            return(bool_seq)
+
+    def new_position_posible(self, new_position, board_status):
+        # Check iw movement can be done
+        # Is the movement within board boundaries?
+        self.boundaries_bool = super().position_within_board(new_position)
+        if not(self.boundaries_bool):
+            print("The rook movement is possible? :", self.boundaries_bool)
+            return(self.boundaries_bool)
+        else:
+            # Define Rook movements:
+            # If one of two coordinates are equal, it means it's moving vertically or horitzontally correctly:
+            self.rook_movement_bool = (new_position[0] == self.current_position[0]) or (
+                new_position[1] == self.current_position[1])
+            # Are there pieces inbetween two positions?
+            self.positions_inbetween_bool = self.positions_inbetween(
+                new_position, board_status)
+            # Is the objective square empty or owned by a piece of different color?
+            if super().position_empty(new_position, board_status):
+                self.pieces_different_colors_bool = True
+            else:
+                self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
+                ).get_color(board_status[self.current_position[0], self.current_position[1]])
+            print("The rook movement is possible? :",
+                  self.rook_movement_bool & self.positions_inbetween_bool & self.pieces_different_colors_bool)
+            return(self.rook_movement_bool & self.positions_inbetween_bool & self.pieces_different_colors_bool)
+
+    def new_position(self, new_position, board_status):
+        print("Current Position: ", self.current_position)
+        print("Wanted New Position: ", new_position)
+        self.old_position = self.current_position
+        self.current_position = new_position
+        print("New Position: ", self.current_position)
+        return(self.old_position, self.current_position)
+
+
+class rook_queen_white(rook):
+    def __init__(self, name, symbol, current_position, color):
+        super().__init__(name, current_position)
+        self.color = "white"
+        self.symbol = 1
