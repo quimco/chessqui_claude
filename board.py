@@ -13,4 +13,6 @@ class board():
         self.squares[old_position[0], old_position[1]] = 0
         self.squares[new_position[0], new_position[1]] = piece_code
         print(self.squares)
-        # return(objective_piece_symbol)
+        # return(objective_piece_symbol)  g
+
+# sdsd
