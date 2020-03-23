@@ -73,8 +73,10 @@ class rook(piece):
             else:
                 self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
                 ).get_color(board_status[self.current_position[0], self.current_position[1]])
-            print("The rook movement is possible? :",
-                  self.rook_movement_bool & self.positions_inbetween_bool & self.pieces_different_colors_bool)
+            print("** Movement belongs to piece? :", self.rook_movement_bool)
+            print("** Is the path free? :", self.positions_inbetween_bool)
+            print("** Pieces are of different color? :",
+                  self.pieces_different_colors_bool)
             return(self.rook_movement_bool & self.positions_inbetween_bool & self.pieces_different_colors_bool)
 
     def new_position(self, new_position, board_status):
@@ -85,3 +87,43 @@ class rook(piece):
         print("New Position: ", self.current_position)
         return(self.old_position, self.current_position)
 
+
+class knight(piece):
+    def __init__(self, name, current_position, status, color, symbol):
+        super().__init__(name,  current_position, status, color, symbol)
+
+    def new_position_posible(self, new_position, board_status):
+        # Check iw movement can be done
+        # Is the movement within board boundaries?
+        self.boundaries_bool = super().position_within_board(new_position)
+        if not(self.boundaries_bool):
+            print("The knight movement is possible? :", self.boundaries_bool)
+            return(self.boundaries_bool)
+        else:
+            # Define Knight movements:
+            # Available movements:
+            self.available_coord = [[1, 2], [2, 1], [-1, 2],
+                                    [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]]
+            self.knight_movement_bool = False
+            for coord in self.available_coord:
+                self.knight_movement_bool = self.knight_movement_bool or (new_position[0] == self.current_position[0] + coord[0]
+                                                                          ) & (new_position[1] == self.current_position[1] + coord[1])
+
+            # Is the objective square empty or owned by a piece of different color?
+            if super().position_empty(new_position, board_status):
+                self.pieces_different_colors_bool = True
+            else:
+                self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
+                ).get_color(board_status[self.current_position[0], self.current_position[1]])
+            print("** Movement belongs to piece? :", self.knight_movement_bool)
+            print("** Pieces are of different color? :",
+                  self.pieces_different_colors_bool)
+            return(self.knight_movement_bool & self.pieces_different_colors_bool)
+
+    def new_position(self, new_position, board_status):
+        print("Current Position: ", self.current_position)
+        print("Wanted New Position: ", new_position)
+        self.old_position = self.current_position
+        self.current_position = new_position
+        print("New Position: ", self.current_position)
+        return(self.old_position, self.current_position)
