@@ -10,6 +10,7 @@ rqb = cl.rook("rook_queen_black", [7, 0], "Active", "black", 25)
 rkb = cl.rook("rook_king_black", [7, 7], "Active", "black", 32)
 kqw = cl.knight("knight_queen_white", [0, 1], "Active", "white", 2)
 bqw = cl.bishop("bishop_queen_white", [0, 2], "Active", "white", 3)
+qqb = cl.queen("queen_black", [7, 4], "Active", "black", 29)
 
 all_pieces = [rqw, rkw, rqb, rkb]
 captured_pieces = []
@@ -37,10 +38,16 @@ num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
 print("**********************************")
 print("Turn: ", turn)
 print("Number of movements done: ", num_movements)
-wanted_pos = [4, 2]
+wanted_pos = [0, 2]
 piece_to_move = bqw
 num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
                                     brd, all_pieces, num_movements, turn, captured_pieces)
 print("**********************************")
 print("Turn: ", turn)
 print("Number of movements done: ", num_movements)
+wanted_pos = [5, 2]
+piece_to_move = qqb
+num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
+                                    brd, all_pieces, num_movements, turn, captured_pieces)
+print("**********************************")
+print("Turn: ", turn)
