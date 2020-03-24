@@ -247,7 +247,7 @@ class queen(piece):
                 new_position[1] == self.current_position[1])
             # Bishop:  Dist in x == Dist in y, in absolute.
             self.queen_bishop_like_movement_bool = abs(
-                new_position[0] - self.current_position[0] == new_position[1] - self.current_position[1])
+                new_position[0] - self.current_position[0]) == abs(new_position[1] - self.current_position[1])
             # move ok if Rook OR Bishop like movement:
             self.queen_movement_bool = self.queen_rook_like_movement_bool or self.queen_bishop_like_movement_bool
 
@@ -269,3 +269,36 @@ class queen(piece):
             print("** Pieces are of different color? :",
                   self.pieces_different_colors_bool)
             return(self.queen_movement_bool & self.positions_inbetween_bool & self.pieces_different_colors_bool)
+
+
+class king(piece):
+
+    def __init__(self, name, current_position, status, color, symbol):
+        super().__init__(name,  current_position, status, color, symbol)
+
+    def new_position_posible(self, new_position, board_status):
+        # Check iw movement can be done
+        # Is the movement within board boundaries?
+        self.boundaries_bool = super().position_within_board(new_position)
+        if not(self.boundaries_bool):
+            print("The king movement is possible? :", self.boundaries_bool)
+            return(self.boundaries_bool)
+        else:
+            # Define king movements: Only one square movement is possible:
+            self.king_movement_bool = (abs(new_position[0] - self.current_position[0]) in [
+                                       0, 1]) and (abs(new_position[1] - self.current_position[1]) in [0, 1])
+
+            # Are there pieces inbetween two positions? not need to check
+            self.positions_inbetween_bool = True
+
+            # Is the objective square empty or owned by a piece of different color?
+            if super().position_empty(new_position, board_status):
+                self.pieces_different_colors_bool = True
+            else:
+                self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
+                ).get_color(board_status[self.current_position[0], self.current_position[1]])
+            print("** Movement belongs to piece? :", self.king_movement_bool)
+            print("** Is the path free? :", self.positions_inbetween_bool)
+            print("** Pieces are of different color? :",
+                  self.pieces_different_colors_bool)
+            return(self.king_movement_bool & self.positions_inbetween_bool & self.pieces_different_colors_bool)
