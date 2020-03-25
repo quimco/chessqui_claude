@@ -12,6 +12,7 @@ kqw = cl.knight("knight_queen_white", [0, 1], "Active", "white", 2)
 bqw = cl.bishop("bishop_queen_white", [0, 2], "Active", "white", 3)
 qqb = cl.queen("queen_black", [7, 4], "Active", "black", 29)
 kkb = cl.king("king_white", [0, 3], "Active", "white", 4)
+pwa = cl.pawn("pawn_a_white", [2, 0], "Active", "white", 9)
 
 all_pieces = [rqw, rkw, rqb, rkb]
 captured_pieces = []
@@ -21,8 +22,12 @@ turn = "white"
 brd = br.board()
 print(brd.squares)
 
-wanted_pos = [2, 4]
-piece_to_move = bqw
+#wanted_pos = [2, 4]
+#piece_to_move = bqw
+
+wanted_pos = [3, 0]
+piece_to_move = pwa
+
 
 print("**********************************")
 print("Turn: ", turn)
