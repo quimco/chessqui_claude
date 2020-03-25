@@ -41,27 +41,26 @@ def ascii_draw_chess_position(pieces):
 # fen = "r2q1rk1///"
 # print(ascii_draw_chess_position(fen))
 brd = br.board()
-print(brd.squares)
 
 string_symbols = ["R", "N", "B", "Q", "K", "B", "N", "R", "P", "P", "P", "P", "P", "P",
                   "P", "P", "p", "p", "p", "p", "p", "p", "p", "p", "r", "n", "b", "q", "k", "b", "n", "r"]
 
-print(len(string_symbols))
-
 
 def convert_simbols_to_letter(brd):
-    str_board = brd.squares.astype(str)
+    str_board = brd.astype(str)
     for i in range(1, 65):
-        itemindex = np.where(brd.squares == 0)
+        itemindex = np.where(brd == 0)
         str_board[itemindex] = " "
     for i in range(1, 33):
-        itemindex = np.where(brd.squares == i)
+        itemindex = np.where(brd == i)
         str_board[itemindex] = string_symbols[i-1]
         # print(i)
-
-    print(str_board)
     return(str_board)
 
 
-pp = convert_simbols_to_letter(brd)
-print(ascii_draw_chess_position(pp.flatten()))
+def print_board_ascii(parameter_list):
+    board_to_show = np.zeros((8, 8), dtype=np.int32)
+    for i in range(0, 8):
+        board_to_show[i, ] = brd.squares[7-i, ]
+    pp = convert_simbols_to_letter(board_to_show)
+    print(ascii_draw_chess_position(pp.flatten()))

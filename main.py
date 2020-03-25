@@ -61,8 +61,8 @@ turn = "white"
 brd = br.board()
 print(brd.squares)
 
-wanted_pos = [3, 0]
-piece_to_move = paw
+wanted_pos = [3, 3]
+piece_to_move = pdw
 
 
 print("**********************************")
@@ -70,16 +70,15 @@ print("Turn: ", turn)
 print("Number of movements done: ", num_movements)
 end_game, num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
                                               brd, all_pieces, num_movements, turn, captured_pieces)
-pp = gui.convert_simbols_to_letter(brd)
-print(gui.ascii_draw_chess_position(pp.flatten()))
+gui.print_board_ascii(brd)
 print("**********************************")
 print("Turn: ", turn)
 print("Number of movements done: ", num_movements)
-wanted_pos = [0, 7]
-piece_to_move = rkb
+wanted_pos = [4, 3]
+piece_to_move = pdb
 end_game, num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
                                               brd, all_pieces, num_movements, turn, captured_pieces)
-
+gui.print_board_ascii(brd)
 print("**********************************")
 print("Turn: ", turn)
 print("Number of movements done: ", num_movements)
@@ -87,21 +86,20 @@ wanted_pos = [0, 2]
 piece_to_move = bqw
 end_game, num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
                                               brd, all_pieces, num_movements, turn, captured_pieces)
-gui.convert_simbols_to_letter(brd)
 print("**********************************")
 print("Turn: ", turn)
 print("Number of movements done: ", num_movements)
-wanted_pos = [5, 2]
-piece_to_move = qb
+wanted_pos = [3, 5]
+piece_to_move = bqw
 end_game, num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
                                               brd, all_pieces, num_movements, turn, captured_pieces)
-gui.convert_simbols_to_letter(brd)
+gui.print_board_ascii(brd)
 print("**********************************")
 print("Turn: ", turn)
-wanted_pos = [0, 4]
-piece_to_move = kkb
+wanted_pos = [5, 2]
+piece_to_move = kqb
 end_game, num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
                                               brd, all_pieces, num_movements, turn, captured_pieces)
-gui.convert_simbols_to_letter(brd)
+gui.print_board_ascii(brd)
 print("**********************************")
 print("Turn: ", turn)
