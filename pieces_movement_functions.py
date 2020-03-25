@@ -32,13 +32,14 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, 
                         capture_piece(captured_pieces,
                                       brd.squares[wanted_pos[0], wanted_pos[1]], all_pieces)
                         # print status
-                        for piece in all_pieces:
-                            print(piece.name, "-", piece.symbol,
-                                  " :", piece.status)
-                        print("Pieces captured: ", captured_pieces)
+                        # for piece in all_pieces:
+                        #    print(piece.name, "-", piece.symbol,
+                        #          " :", piece.status)
+                        #print("Pieces captured: ", captured_pieces)
 
                     # Update board:
                     brd.update_board(old_pos, new_pos, piece_to_move.symbol)
             else:
                 print("Movement Illegal. please choose another movement")
-    return(num_movements, turn)
+    end_game = False
+    return(end_game, num_movements, turn)
