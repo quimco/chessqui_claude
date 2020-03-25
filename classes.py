@@ -309,14 +309,6 @@ class pawn(piece):
     def __init__(self, name, current_position, status, color, symbol):
         super().__init__(name,  current_position, status, color, symbol)
 
-    # def can_capture(self, new_position, board_status):
-    #     if self.pawn_color == "white":
-    #         self.coords_to_capture_x = self.current_position[0] + 1
-    #         self.coords_to_capture_y_right, self.coords_to_capture_y_left = self.current_position[
-    #             1] + 1, self.current_position[1] + -1
-    #         self.coords_to_check = [[self.coords_to_capture_x, coords_to_capture_y_right], [
-    #             self.coords_to_capture_x, coords_to_capture_y_left]]
-
     def new_position_posible(self, new_position, board_status):
         # Check iw movement can be done
         # Is the movement within board boundaries?
@@ -335,14 +327,16 @@ class pawn(piece):
                     # moves only 1 or 2 and forward
                     self.move_1_or_2_bool = (
                         new_position[0] - self.current_position[0]) in [1, 2]
+                    # target square is empty:
+                    self.position_empty_bool = super().position_empty(new_position, board_status)
                     # to move 2, no pieces in between:
                     if new_position[0] - self.current_position[0] == 2:
                         self.pos_to_check = [
                             new_position[0] - 1, new_position[1]]
                         self.move_2_posible_bool = super().position_empty(self.pos_to_check, board_status)
-                        return(self.move_vertical_bool & self.move_1_or_2_bool & self.move_2_posible_bool)
+                        return(self.move_vertical_bool & self.move_1_or_2_bool & self.position_empty_bool & self.move_2_posible_bool)
                     else:
-                        return(self.move_vertical_bool & self.move_1_or_2_bool)
+                        return(self.move_vertical_bool & self.position_empty_bool & self.move_1_or_2_bool)
 
                 else:
                     # moves only forward
@@ -372,6 +366,55 @@ class pawn(piece):
                         # check it moves only in y and one step forward:
                         self.move_one_vert_forward = (new_position[1] == self.current_position[1]) & (
                             new_position[0] - self.current_position[0]) == 1
+                        print("Pawn_ moves verically and one step forward? ",
+                              self.move_one_vert_forward)
+                        return(self.position_empty_bool & self.move_one_vert_forward)
+            elif self.color == "black":
+                if self.current_position[0] == 6:
+                    # moves only in y
+                    self.move_vertical_bool = new_position[1] == self.current_position[1]
+                    # moves only 1 or 2 and forward
+                    self.move_1_or_2_bool = (
+                        new_position[0] - self.current_position[0]) in [-1, -2]
+                    # target square is empty:
+                    self.position_empty_bool = super().position_empty(new_position, board_status)
+                    # to move 2, no pieces in between:
+                    if new_position[0] - self.current_position[0] == - 2:
+                        self.pos_to_check = [
+                            new_position[0] + 1, new_position[1]]
+                        self.move_2_posible_bool = super().position_empty(self.pos_to_check, board_status)
+                        return(self.move_vertical_bool & self.move_1_or_2_bool & self.position_empty_bool & self.move_2_posible_bool)
+                    else:
+                        return(self.move_vertical_bool & self.position_empty_bool & self.move_1_or_2_bool)
+
+                else:
+                    # moves only forward
+                    self.moves_forward = new_position[0] < self.current_position[0]
+                    # check if it's trying to capture:
+                    self.is_trying_capture_bool = (new_position[0] == self.current_position[0] - 1) & (
+                        (new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1))
+                    if self.is_trying_capture_bool:
+                        if super().position_empty(new_position, board_status):  # if new position is empty, capture not possible
+                            print(
+                                "Capture movement. Is the other square empty?: ", False)
+                            return(False)
+                        else:
+                            # capture only possible if objective square is occupied by dif color piece:
+                            self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
+                            ).get_color(board_status[self.current_position[0], self.current_position[1]])
+                            self.capture_posible_bool = self.pieces_different_colors_bool
+                            print(
+                                "Capture movement. Is the other square occupied by enemy color?:", self.capture_posible_bool)
+                            return(self.capture_posible_bool)
+                    else:  # if it is not trying to capture:
+                        # Is the objective square empty?(can't be occupupied as capture is diagonal)
+                        # With this, we are sure that when apply capture function we are only capturing if it is a capture movement
+                        self.position_empty_bool = super().position_empty(new_position, board_status)
+                        print(
+                            "Pawn_ not a capture; Is the target square empty? ", self.position_empty_bool)
+                        # check it moves only in y and one step forward:
+                        self.move_one_vert_forward = (new_position[1] == self.current_position[1]) & (
+                            new_position[0] - self.current_position[0]) == -1
                         print("Pawn_ moves verically and one step forward? ",
                               self.move_one_vert_forward)
                         return(self.position_empty_bool & self.move_one_vert_forward)
