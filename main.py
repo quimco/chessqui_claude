@@ -76,16 +76,9 @@ print("Turn: ", turn)
 print("Number of movements done: ", num_movements)
 wanted_pos = [4, 3]
 piece_to_move = pdb
-end_game, num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
-                                              brd, all_pieces, num_movements, turn, captured_pieces)
+end_game, num_movements, turn = pm.(piece_to_move, wanted_pos,
+                                    brd, all_pieces, num_movements, turn, captured_pieces)
 gui.print_board_ascii(brd)
-print("**********************************")
-print("Turn: ", turn)
-print("Number of movements done: ", num_movements)
-wanted_pos = [0, 2]
-piece_to_move = bqw
-end_game, num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
-                                              brd, all_pieces, num_movements, turn, captured_pieces)
 print("**********************************")
 print("Turn: ", turn)
 print("Number of movements done: ", num_movements)

@@ -1,20 +1,7 @@
-
-# convert input to fen:
-
-
-# get from: http://wordaligned.org/articles/drawing-chess-positions.html
-# def expand_blanks(fen):
-#     '''Expand the digits in an FEN string into spaces
-
-#     >>> expand_blanks("rk4q3")
-#     'rk    q   '
-#     '''
-#     def expand(match):
-#         return ' ' * int(match.group(0))
-#     return re.compile(r'\d').sub(expand, fen)
-
 import board as br
 import numpy as np
+
+# oure_jopin and ascii_draw_chess_position based on this: http://wordaligned.org/articles/drawing-chess-positions.html
 
 
 def outer_join(sep, ss):
@@ -38,8 +25,6 @@ def ascii_draw_chess_position(pieces):
     return outer_join(divider, rows)
 
 
-# fen = "r2q1rk1///"
-# print(ascii_draw_chess_position(fen))
 brd = br.board()
 
 string_symbols = ["R", "N", "B", "Q", "K", "B", "N", "R", "P", "P", "P", "P", "P", "P",
@@ -58,7 +43,7 @@ def convert_simbols_to_letter(brd):
     return(str_board)
 
 
-def print_board_ascii(parameter_list):
+def print_board_ascii(brd):
     board_to_show = np.zeros((8, 8), dtype=np.int32)
     for i in range(0, 8):
         board_to_show[i, ] = brd.squares[7-i, ]
