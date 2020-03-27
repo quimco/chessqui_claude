@@ -1,3 +1,18 @@
 # Chess_Programming
 
-FIrst approach to an Engine Chess with the purpose of learning Python and OO programming.
+First approach to a Chess Move Generator with the purpose of learning Python and OOP programming.
+
+Main goals:
+
+- Learn Python and OOP
+- Implement a Chess Move Generator from scratch
+
+Conditions:
+
+- I can look at any Python and programming resource
+- I canot look at any previous chess implementation (this is an intellectual challenge, what's the sense of looking at the solution! :)
+
+About me:
+
+- I'm a Data Scientist with highh exposure to R programming.
+- I am completed biased towards non OOP programming, as I studied C / algorithmics in the University (sooo time ago! :)
