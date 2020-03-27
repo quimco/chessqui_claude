@@ -14,5 +14,7 @@ Conditions:
 
 About me:
 
-- I'm a Data Scientist with highh exposure to R programming.
+- I'm a Data Scientist with high exposure to R programming, Machine Learning and Data Analysis
 - I am completed biased towards non OOP programming, as I studied C / algorithmics in the University (sooo time ago! :)
+- I have very little / non experience in Python
+- I'm a Chess fan
