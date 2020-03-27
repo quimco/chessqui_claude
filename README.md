@@ -21,3 +21,8 @@ About me:
 
 Note:
 This project is being developed during the COVID-19 pandemia. Basically, is a good way to stay intellectually active, learn new skills, and stay psichollogycally stron during the confinement (14 days so far and counting... take care and STAY HOME!)
+
+
+PENDING:
+- Castling
+- Promoting
