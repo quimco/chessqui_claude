@@ -61,7 +61,7 @@ class rook(piece):
                     (board_status[i, self.current_position[1]] == 0)
             return(bool_seq)
 
-    def new_position_posible(self, new_position, board_status):
+    def new_position_posible(self, new_position, board_status, movements, num_movements):
         # Check iw movement can be done
         # Is the movement within board boundaries?
         self.boundaries_bool = super().position_within_board(new_position)
@@ -93,7 +93,7 @@ class knight(piece):
     def __init__(self, name, current_position, status, color, symbol):
         super().__init__(name,  current_position, status, color, symbol)
 
-    def new_position_posible(self, new_position, board_status):
+    def new_position_posible(self, new_position, board_status, movements, num_movements):
         # Check iw movement can be done
         # Is the movement within board boundaries?
         self.boundaries_bool = super().position_within_board(new_position)
@@ -149,7 +149,7 @@ class bishop(piece):
 
         return(bool_seq)
 
-    def new_position_posible(self, new_position, board_status):
+    def new_position_posible(self, new_position, board_status, movements, num_movements):
         # Check iw movement can be done
         # Is the movement within board boundaries?
         self.boundaries_bool = super().position_within_board(new_position)
@@ -233,7 +233,7 @@ class queen(piece):
 
             return(bool_seq)
 
-    def new_position_posible(self, new_position, board_status):
+    def new_position_posible(self, new_position, board_status, movements, num_movements):
         # Check iw movement can be done
         # Is the movement within board boundaries?
         self.boundaries_bool = super().position_within_board(new_position)
@@ -276,7 +276,7 @@ class king(piece):
     def __init__(self, name, current_position, status, color, symbol):
         super().__init__(name,  current_position, status, color, symbol)
 
-    def new_position_posible(self, new_position, board_status):
+    def new_position_posible(self, new_position, board_status, movements, num_movements):
         # Check iw movement can be done
         # Is the movement within board boundaries?
         self.boundaries_bool = super().position_within_board(new_position)
@@ -309,7 +309,49 @@ class pawn(piece):
     def __init__(self, name, current_position, status, color, symbol):
         super().__init__(name,  current_position, status, color, symbol)
 
-    def new_position_posible(self, new_position, board_status):
+    def is_enpassant(self, new_position, board_status, movements, num_movements):
+        if self.color == "white":
+            # pawn in row 4
+            self.position_in_4_bool = self.current_position[0] == 4
+            # check if it's trying to capture:
+            self.is_trying_capture_bool = (new_position[0] == self.current_position[0] + 1) & (
+                (new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1))
+            # initilize aoerture befor to fales
+            self.aperture_before_bool = False
+            if self.is_trying_capture_bool:
+                # if new position is empty, check if it's enpassant:
+                if super().position_empty(new_position, board_status):
+                    # Is there a pawn  apperture before?
+                    self.prev_mov_piece = movements.loc[num_movements, "piece"]
+                    self.prev_mov_distance = movements.loc[num_movements,
+                                                           "curr_row"] - movements.loc[num_movements, "prev_row"]
+                    self.aperture_before_bool = (self.prev_mov_piece in range(
+                        17, 25)) & (self.prev_mov_distance == -2)
+                    print("Is it an enpasssant move?",
+                          self.aperture_before_bool)
+            return(self.position_in_4_bool & self.is_trying_capture_bool & self.aperture_before_bool)
+        elif self.color == "black":
+            # pawn in row 3
+            self.position_in_3_bool = self.current_position[0] == 3
+            # check if it's trying to capture:
+            self.is_trying_capture_bool = (new_position[0] == self.current_position[0] - 1) & (
+                (new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1))
+            # initilize aoerture befor to fales
+            self.aperture_before_bool = False
+            if self.is_trying_capture_bool:
+                # if new position is empty, check if it's enpassant:
+                if super().position_empty(new_position, board_status):
+                    # Is there a pawn  apperture before?
+                    self.prev_mov_piece = movements.loc[num_movements, "piece"]
+                    self.prev_mov_distance = movements.loc[num_movements,
+                                                           "curr_row"] - movements.loc[num_movements, "prev_row"]
+                    self.aperture_before_bool = (self.prev_mov_piece in range(
+                        9, 17)) & (self.prev_mov_distance == 2)
+                    print("Is it an enpasssant move?",
+                          self.aperture_before_bool)
+            return(self.position_in_3_bool & self.is_trying_capture_bool & self.aperture_before_bool)
+
+    def new_position_posible(self, new_position, board_status, movements, num_movements):
         # Check iw movement can be done
         # Is the movement within board boundaries?
         self.boundaries_bool = super().position_within_board(new_position)
@@ -318,9 +360,8 @@ class pawn(piece):
             return(self.boundaries_bool)
         else:
             # Define pawn movements:
-            # They move only vertically:
-            # We chave to check color to know if it's in starting position and to move only forward:
             if self.color == "white":
+                # We chave to check color to know if it's in starting position and to move only forward:
                 if self.current_position[0] == 1:
                     # moves only in y
                     self.move_vertical_bool = new_position[1] == self.current_position[1]
@@ -345,17 +386,16 @@ class pawn(piece):
                     self.is_trying_capture_bool = (new_position[0] == self.current_position[0] + 1) & (
                         (new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1))
                     if self.is_trying_capture_bool:
-                        if super().position_empty(new_position, board_status):  # if new position is empty, capture not possible
-                            print(
-                                "Capture movement. Is the other square empty?: ", False)
-                            return(False)
+                        if super().position_empty(new_position, board_status):
+                            # if new position is empty, capture  possible only if is enpassant:
+                            self.is_enpassant_bool = self.is_enpassant(
+                                new_position, board_status, movements, num_movements)
+                            return(self.is_enpassant_bool)
                         else:
                             # capture only possible if objective square is occupied by dif color piece:
                             self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
                             ).get_color(board_status[self.current_position[0], self.current_position[1]])
                             self.capture_posible_bool = self.pieces_different_colors_bool
-                            print(
-                                "Capture movement. Is the other square occupied by enemy color?:", self.capture_posible_bool)
                             return(self.capture_posible_bool)
                     else:  # if it is not trying to capture:
                         # Is the objective square empty?(can't be occupupied as capture is diagonal)
@@ -395,26 +435,21 @@ class pawn(piece):
                         (new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1))
                     if self.is_trying_capture_bool:
                         if super().position_empty(new_position, board_status):  # if new position is empty, capture not possible
-                            print(
-                                "Capture movement. Is the other square empty?: ", False)
-                            return(False)
+                            # if new position is empty, capture  possible only if is enpassant:
+                            self.is_enpassant_bool = self.is_enpassant(
+                                new_position, board_status, movements, num_movements)
+                            return(self.is_enpassant_bool)
                         else:
                             # capture only possible if objective square is occupied by dif color piece:
                             self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
                             ).get_color(board_status[self.current_position[0], self.current_position[1]])
                             self.capture_posible_bool = self.pieces_different_colors_bool
-                            print(
-                                "Capture movement. Is the other square occupied by enemy color?:", self.capture_posible_bool)
                             return(self.capture_posible_bool)
                     else:  # if it is not trying to capture:
                         # Is the objective square empty?(can't be occupupied as capture is diagonal)
                         # With this, we are sure that when apply capture function we are only capturing if it is a capture movement
                         self.position_empty_bool = super().position_empty(new_position, board_status)
-                        print(
-                            "Pawn_ not a capture; Is the target square empty? ", self.position_empty_bool)
                         # check it moves only in y and one step forward:
                         self.move_one_vert_forward = (new_position[1] == self.current_position[1]) & (
                             new_position[0] - self.current_position[0]) == -1
-                        print("Pawn_ moves verically and one step forward? ",
-                              self.move_one_vert_forward)
                         return(self.position_empty_bool & self.move_one_vert_forward)

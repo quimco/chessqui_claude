@@ -10,9 +10,13 @@ class board():
     squares = np.array([[1, 2, 3, 4, 5, 6, 7, 8], [9, 10, 11, 12, 13, 14, 15, 16], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [
                        0, 0, 0, 0, 0, 0, 0, 0], [17, 18, 19, 20, 21, 22, 23, 24], [25, 26, 27, 28, 29, 30, 31, 32]])
 
-    def update_board(self, old_position, new_position, piece_code):
+    def update_board(self, old_position, new_position, turn, is_enpassant_bool, piece_code):
         # objective_piece_symbol = self.squares[new_position[0], new_position[1]]
         self.squares[old_position[0], old_position[1]] = 0
         self.squares[new_position[0], new_position[1]] = piece_code
-        print(self.squares)
+        if is_enpassant_bool:
+            if turn == "white":
+                self.squares[new_position[0] - 1, new_position[1]] = 0
+            elif turn == "black":
+                self.squares[new_position[0] + 1, new_position[1]] = 0
         # return(objective_piece_symbol)
