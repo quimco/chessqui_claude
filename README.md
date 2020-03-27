@@ -16,11 +16,11 @@ About me:
 
 - I'm a Data Scientist with high exposure to R programming, Machine Learning and Data Analysis
 - I am completed biased towards non OOP programming, as I studied C / algorithmics in the University (sooo time ago! :)
-- I have very little / non experience in Python
+- I have very little / no experience with Python
 - I'm a Chess fan
 
 Note:
-This project is being developed during the COVID-19 pandemia. Basically, is a good way to stay intellectually active, learn new skills, and stay psichollogycally stron during the confinement (14 days so far and counting... take care and STAY HOME!)
+This project is being developed during the COVID-19 pandemia. Basically, is a good way to stay intellectually active, learn new skills, and stay psychologycally strong during the confinement (14 days so far and counting... take care and STAY HOME!)
 
 
 PENDING:
