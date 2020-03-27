@@ -5,7 +5,14 @@ def capture_piece(captured_pieces, captured_piece, all_pieces):
             piece.status = "Inactive"
 
 
-def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, captured_pieces):
+def update_movements(old_pos, new_pos, symbol, movements, num_movements):
+    movements.loc[num_movements] = [symbol, num_movements,
+                                    old_pos[0], old_pos[1], new_pos[0], new_pos[1]]
+    print("Movements so far:")
+    print(movements)
+
+
+def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, captured_pieces, movements):
     if piece_to_move.color != turn:
         print("It's turn for ", turn, ".Please select a ", turn, "piece.")
     else:
@@ -31,14 +38,13 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, 
                     if (piece_to_move.position_empty(new_pos, brd.squares) == False):
                         capture_piece(captured_pieces,
                                       brd.squares[wanted_pos[0], wanted_pos[1]], all_pieces)
-                        # print status
-                        # for piece in all_pieces:
-                        #    print(piece.name, "-", piece.symbol,
-                        #          " :", piece.status)
-                        #print("Pieces captured: ", captured_pieces)
 
                     # Update board:
                     brd.update_board(old_pos, new_pos, piece_to_move.symbol)
+                    # update movements history
+                    update_movements(
+                        old_pos, new_pos, piece_to_move.symbol, movements, num_movements)
+
             else:
                 print("Movement Illegal. please choose another movement")
     end_game = False
