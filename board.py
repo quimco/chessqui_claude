@@ -24,3 +24,18 @@ class board():
                 self.squares[0, 7] = 0
                 self.squares[0, 6] = 5
                 self.squares[0, 5] = 8
+            elif castling_type == "king_white_queen_side":
+                self.squares[0, 4] = 0
+                self.squares[0, 0] = 0
+                self.squares[0, 2] = 5
+                self.squares[0, 3] = 1
+            elif castling_type == "king_black_king_side":
+                self.squares[7, 4] = 0
+                self.squares[7, 7] = 0
+                self.squares[7, 6] = 29
+                self.squares[7, 5] = 32
+            elif castling_type == "king_black_queen_side":
+                self.squares[7, 4] = 0
+                self.squares[7, 0] = 0
+                self.squares[7, 2] = 29
+                self.squares[7, 3] = 25

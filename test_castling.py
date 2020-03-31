@@ -31,7 +31,7 @@ rqb = cl.rook("rook_queen_black", [7, 0], "Active", "black", 25)
 kqb = cl.knight("knight_queen_black", [7, 1], "Active", "black", 26)
 bqb = cl.bishop("bishop_queen_black", [7, 2], "Active", "black", 27)
 qb = cl.queen("queen_black", [7, 3], "Active", "black", 28)
-#kb = cl.king_black("king_black", [7, 4], "Active", "black", 29)
+kb = cl.king_black("king_black", [7, 4], "Active", "black", 29)
 bkb = cl.bishop("bishop_king_black", [7, 5], "Active", "black", 30)
 kkb = cl.knight("knight_king_black", [7, 6], "Active", "black", 31)
 rkb = cl.rook("rook_king_black", [7, 7], "Active", "black", 32)
@@ -54,7 +54,7 @@ brd = br.board()
 movements = pd.DataFrame(columns=[
                          "piece", "num_mov", "prev_row", "prev_col", "curr_row", "curr_col"], dtype=np.int8)
 
-brd.squares = np.array([[1, 2, 3, 4, 5, 0, 0, 8], [9, 10, 11, 12, 13, 0, 15, 16], [0, 0, 0, 0, 0, 28, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [
+brd.squares = np.array([[1, 2, 3, 4, 5, 0, 0, 8], [9, 10, 11, 12, 0, 0, 15, 16], [0, 0, 0, 0, 28, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [
                        0, 0, 0, 0, 0, 0, 0, 0], [17, 18, 19, 20, 21, 22, 23, 24], [25, 26, 27, 0, 0, 30, 31, 32]])
 
 print(brd.squares)
@@ -70,9 +70,46 @@ gui.print_board_ascii(brd)
 brd.squares = np.array([[1, 2, 3, 4, 5, 0, 0, 8], [9, 10, 11, 12, 13, 14, 15, 16], [0, 0, 0, 0, 0, 28, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [
                        0, 0, 0, 0, 0, 0, 0, 0], [17, 18, 19, 20, 21, 22, 23, 24], [25, 26, 27, 0, 0, 30, 31, 32]])
 
+# print(brd.squares)
+# wanted_pos = [0, 6]
+# piece_to_move = kw
+# print("**********************************")
+# print("Turn: ", turn)
+# print("Number of movements done: ", num_movements)
+# end_game, num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
+#                                               brd, all_pieces, num_movements, turn, captured_pieces, movements)
+# gui.print_board_ascii(brd)
+
+brd.squares = np.array([[1, 0, 0, 0, 5, 0, 0, 8], [9, 10, 11, 12, 13, 14, 15, 16], [0, 0, 0, 0, 28, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [
+                        0, 0, 0, 0, 0, 0, 0, 0], [17, 18, 19, 20, 21, 22, 23, 24], [25, 0, 0, 0, 29, 0, 0, 32]])
+
 print(brd.squares)
-wanted_pos = [0, 6]
+wanted_pos = [0, 2]
 piece_to_move = kw
+print("**********************************")
+print("Turn: ", turn)
+print("Number of movements done: ", num_movements)
+end_game, num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
+                                              brd, all_pieces, num_movements, turn, captured_pieces, movements)
+gui.print_board_ascii(brd)
+
+
+brd.squares = np.array([[1, 0, 0, 0, 5, 0, 0, 8], [9, 10, 11, 12, 13, 14, 15, 16], [0, 0, 0, 0, 28, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [
+                        0, 0, 0, 0, 0, 0, 0, 0], [17, 18, 19, 20, 21, 22, 23, 24], [25, 0, 0, 0, 29, 0, 0, 32]])
+
+print(brd.squares)
+wanted_pos = [7, 2]
+piece_to_move = kb
+print("**********************************")
+print("Turn: ", turn)
+print("Number of movements done: ", num_movements)
+end_game, num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
+                                              brd, all_pieces, num_movements, turn, captured_pieces, movements)
+gui.print_board_ascii(brd)
+
+print(brd.squares)
+wanted_pos = [2, 0]
+piece_to_move = paw
 print("**********************************")
 print("Turn: ", turn)
 print("Number of movements done: ", num_movements)

@@ -40,7 +40,7 @@ def square_attacked(color, square_to_check, movements, num_movements, brd):
     kqb = cl.knight("knight_queen_black", [7, 1], "Active", "black", 26)
     bqb = cl.bishop("bishop_queen_black", [7, 2], "Active", "black", 27)
     qb = cl.queen("queen_black", [7, 3], "Active", "black", 28)
-    #kb = cl.king_black("king_black", [7, 4], "Active", "black", 29)
+    kb = cl.king_black("king_black", [7, 4], "Active", "black", 29)
     bkb = cl.bishop("bishop_king_black", [7, 5], "Active", "black", 30)
     kkb = cl.knight("knight_king_black", [7, 6], "Active", "black", 31)
     rkb = cl.rook("rook_king_black", [7, 7], "Active", "black", 32)
