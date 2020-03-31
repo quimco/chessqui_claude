@@ -1,5 +1,8 @@
 # Define classes
 
+import numpy as np
+from pieces_movement_functions import square_attacked
+
 
 class piece():
 
@@ -61,7 +64,7 @@ class rook(piece):
                     (board_status[i, self.current_position[1]] == 0)
             return(bool_seq)
 
-    def new_position_posible(self, new_position, board_status, movements, num_movements):
+    def new_position_posible(self, new_position, board_status, movements, num_movements, brd):
         # Check iw movement can be done
         # Is the movement within board boundaries?
         self.boundaries_bool = super().position_within_board(new_position)
@@ -93,7 +96,7 @@ class knight(piece):
     def __init__(self, name, current_position, status, color, symbol):
         super().__init__(name,  current_position, status, color, symbol)
 
-    def new_position_posible(self, new_position, board_status, movements, num_movements):
+    def new_position_posible(self, new_position, board_status, movements, num_movements, brd):
         # Check iw movement can be done
         # Is the movement within board boundaries?
         self.boundaries_bool = super().position_within_board(new_position)
@@ -149,7 +152,7 @@ class bishop(piece):
 
         return(bool_seq)
 
-    def new_position_posible(self, new_position, board_status, movements, num_movements):
+    def new_position_posible(self, new_position, board_status, movements, num_movements, brd):
         # Check iw movement can be done
         # Is the movement within board boundaries?
         self.boundaries_bool = super().position_within_board(new_position)
@@ -233,7 +236,7 @@ class queen(piece):
 
             return(bool_seq)
 
-    def new_position_posible(self, new_position, board_status, movements, num_movements):
+    def new_position_posible(self, new_position, board_status, movements, num_movements, brd):
         # Check iw movement can be done
         # Is the movement within board boundaries?
         self.boundaries_bool = super().position_within_board(new_position)
@@ -271,12 +274,34 @@ class queen(piece):
             return(self.queen_movement_bool & self.positions_inbetween_bool & self.pieces_different_colors_bool)
 
 
-class king(piece):
+class king_white(piece):
+    from pieces_movement_functions import square_attacked
 
     def __init__(self, name, current_position, status, color, symbol):
         super().__init__(name,  current_position, status, color, symbol)
 
-    def new_position_posible(self, new_position, board_status, movements, num_movements):
+    def is_castling(self, new_position, board_status, movements, num_movements, brd):
+        if (self.symbol == 5) & (new_position[1] == 6):
+            self.castling_type = "king_white_king_side"
+            # Rule 1: King has not previous moves:
+            self.no_previous_king_moves_bool = not (
+                self.symbol in movements["piece"].values)
+            # Rule 2: Rook has not previous moves:
+            self.no_previous_rook_moves_bool = not (
+                8 in movements["piece"].values)
+            # Rule 3: Rook exists (is active)
+            self.rook_exists_bool = (8 in board_status)
+            # Rule 4: King and rook path is free
+            self.path_empty = (board_status[0,
+                                            5] == 0) & (board_status[0, 6] == 0)
+            # Rule 5: King path is not attacked
+            self.path_free_bool = (not square_attacked(self.color, [0, 5], movements, num_movements, brd)) & (
+                not square_attacked(self.color, [0, 6], movements, num_movements, brd))
+            # TODO: Rule 6: King is not in check
+            return(self.castling_type, self.no_previous_king_moves_bool & self.no_previous_rook_moves_bool & self.rook_exists_bool & self.path_empty & self.path_free_bool)
+        return("", False)
+
+    def new_position_posible(self, new_position, board_status, movements, num_movements, brd):
         # Check iw movement can be done
         # Is the movement within board boundaries?
         self.boundaries_bool = super().position_within_board(new_position)
@@ -284,24 +309,35 @@ class king(piece):
             print("The king movement is possible? :", self.boundaries_bool)
             return(self.boundaries_bool)
         else:
-            # Define king movements: Only one square movement is possible:
-            self.king_movement_bool = (abs(new_position[0] - self.current_position[0]) in [
-                                       0, 1]) and (abs(new_position[1] - self.current_position[1]) in [0, 1])
+            # Define king movements: Only one square movement is possible if not castling:
+            self.trying_castling_bool = (new_position[0] - self.current_position[0] == 0) & (abs(
+                new_position[1] - self.current_position[1]) == 2)  # movement is lateral and dist == 2
+            if not self.trying_castling_bool:
+                self.king_movement_bool = (abs(new_position[0] - self.current_position[0]) in [
+                    0, 1]) and (abs(new_position[1] - self.current_position[1]) in [0, 1])
 
-            # Are there pieces inbetween two positions? not need to check
-            self.positions_inbetween_bool = True
+                # Are there pieces inbetween two positions? not need to check
+                self.positions_inbetween_bool = True
 
-            # Is the objective square empty or owned by a piece of different color?
-            if super().position_empty(new_position, board_status):
-                self.pieces_different_colors_bool = True
-            else:
-                self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
-                ).get_color(board_status[self.current_position[0], self.current_position[1]])
-            print("** Movement belongs to piece? :", self.king_movement_bool)
-            print("** Is the path free? :", self.positions_inbetween_bool)
-            print("** Pieces are of different color? :",
-                  self.pieces_different_colors_bool)
-            return(self.king_movement_bool & self.positions_inbetween_bool & self.pieces_different_colors_bool)
+                # Is the objective square empty or owned by a piece of different color?
+                if super().position_empty(new_position, board_status):
+                    self.pieces_different_colors_bool = True
+                else:
+                    self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
+                    ).get_color(board_status[self.current_position[0], self.current_position[1]])
+                print("** Movement belongs to piece? :",
+                      self.king_movement_bool)
+                print("** Is the path free? :", self.positions_inbetween_bool)
+                print("** Pieces are of different color? :",
+                      self.pieces_different_colors_bool)
+                return(self.king_movement_bool & self.positions_inbetween_bool & self.pieces_different_colors_bool)
+            elif self.trying_castling_bool:
+                print("Trying Castling")
+                __, is_castling_bool = self.is_castling(
+                    new_position, board_status, movements, num_movements, brd)
+                return(is_castling_bool)
+                # check if castling is possible:
+                # define type of castling:
 
 
 class pawn(piece):
@@ -351,7 +387,7 @@ class pawn(piece):
                           self.aperture_before_bool)
             return(self.position_in_3_bool & self.is_trying_capture_bool & self.aperture_before_bool)
 
-    def new_position_posible(self, new_position, board_status, movements, num_movements):
+    def new_position_posible(self, new_position, board_status, movements, num_movements, brd):
         # Check iw movement can be done
         # Is the movement within board boundaries?
         self.boundaries_bool = super().position_within_board(new_position)

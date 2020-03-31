@@ -1,3 +1,78 @@
+def get_position(number, brd):
+    import numpy as np
+    position = np.where(brd.squares == number)
+    pos0 = position[0].item()
+    pos1 = position[1].item()
+    return([pos0, pos1])
+
+
+def convert_symbol_to_varnames(all_symbols):
+    import numpy as np
+    all_pieces_names = np.array(["rqw", "kqw", "bqw", "qw", "kw", "bkw", "kkw", "rkw", "paw", "pbw", "pcw", "pdw", "pew", "pfw", "pgw",
+                                 "phw", "pab", "pbb", "pcb", "pdb", "peb", "pfb", "pgb", "phb", "rqb", "kqb", "bqb", "qb", "kb", "bkb", "kkb", "rkb"])
+    inexes = all_symbols - 1
+    return(all_pieces_names[inexes])
+
+
+def square_attacked(color, square_to_check, movements, num_movements, brd):
+
+    # TODO: How can initilize pieces and aviod this:
+    import classes as cl
+    rqw = cl.rook("rook_queen_white", [0, 0], "Active", "white", 1)
+    kqw = cl.knight("knight_queen_white", [0, 1], "Active", "white", 2)
+    bqw = cl.bishop("bishop_queen_white", [0, 2], "Active", "white", 3)
+    qw = cl.queen("queen_white", [0, 3], "Active", "white", 4)
+    kw = cl.king_white("king_white", [0, 4], "Active", "white", 5)
+    bkw = cl.bishop("bishop_king_white", [0, 5], "Active", "white", 6)
+    kkw = cl.knight("knight_king_white", [0, 6], "Active", "white", 7)
+    rkw = cl.rook("rook_king_white", [0, 7], "Active", "white", 8)
+
+    paw = cl.pawn("pawn_a_white", [1, 0], "Active", "white", 9)
+    pbw = cl.pawn("pawn_b_white", [1, 1], "Active", "white", 10)
+    pcw = cl.pawn("pawn_c_white", [1, 2], "Active", "white", 11)
+    pdw = cl.pawn("pawn_d_white", [1, 3], "Active", "white", 12)
+    pew = cl.pawn("pawn_e_white", [1, 4], "Active", "white", 13)
+    pfw = cl.pawn("pawn_f_white", [1, 5], "Active", "white", 14)
+    pgw = cl.pawn("pawn_g_white", [1, 6], "Active", "white", 15)
+    phw = cl.pawn("pawn_h_white", [1, 7], "Active", "white", 16)
+
+    rqb = cl.rook("rook_queen_black", [7, 0], "Active", "black", 25)
+    kqb = cl.knight("knight_queen_black", [7, 1], "Active", "black", 26)
+    bqb = cl.bishop("bishop_queen_black", [7, 2], "Active", "black", 27)
+    qb = cl.queen("queen_black", [7, 3], "Active", "black", 28)
+    #kb = cl.king_black("king_black", [7, 4], "Active", "black", 29)
+    bkb = cl.bishop("bishop_king_black", [7, 5], "Active", "black", 30)
+    kkb = cl.knight("knight_king_black", [7, 6], "Active", "black", 31)
+    rkb = cl.rook("rook_king_black", [7, 7], "Active", "black", 32)
+
+    pab = cl.pawn("pawn_a_black", [6, 0], "Active", "black", 17)
+    pbb = cl.pawn("pawn_b_black", [6, 1], "Active", "black", 18)
+    pcb = cl.pawn("pawn_c_black", [6, 2], "Active", "black", 19)
+    pdb = cl.pawn("pawn_d_black", [6, 3], "Active", "black", 20)
+    peb = cl.pawn("pawn_e_black", [6, 4], "Active", "black", 21)
+    pfb = cl.pawn("pawn_f_black", [6, 5], "Active", "black", 22)
+    pgb = cl.pawn("pawn_g_black", [6, 6], "Active", "black", 23)
+    phb = cl.pawn("pawn_h_black", [6, 7], "Active", "black", 24)
+    pieces_flatten = brd.squares.flatten()
+    if color == "white":
+        pieces_attacking = pieces_flatten[(
+            pieces_flatten >= 17) & (pieces_flatten <= 32)]
+    elif color == "black":
+        pieces_attacking = pieces_flatten[(
+            pieces_flatten >= 1) & (pieces_flatten <= 16)]
+    pieces_attacking_names = convert_symbol_to_varnames(
+        pieces_attacking)
+
+    for piece in pieces_attacking_names:
+        vars()[piece].current_position = get_position(
+            vars()[piece].symbol, brd)
+    square_is_attacked_bool = False
+    for piece in pieces_attacking_names:
+        square_is_attacked_bool = square_is_attacked_bool or vars()[piece].new_position_posible(
+            square_to_check, brd.squares, movements, num_movements, brd)
+    return(square_is_attacked_bool)
+
+
 def capture_piece(captured_pieces, captured_piece, all_pieces):
     captured_pieces.append(captured_piece)
     # TODO: this ios higly ineffieient! improve.
@@ -14,6 +89,10 @@ def update_movements(old_pos, new_pos, symbol, movements, num_movements):
 
 
 def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, captured_pieces, movements):
+    is_enpassant_bool = False
+    castling_type = ""
+    is_castling_bool = False
+
     if piece_to_move.color != turn:
         print("It's turn for ", turn, ".Please select a ", turn, "piece.")
     else:
@@ -21,7 +100,7 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, 
             print(piece_to_move.name,
                   " is not in the board (has been previously captured). Please, choose another piece to move.")
         else:
-            if piece_to_move.new_position_posible(wanted_pos, brd.squares, movements, num_movements):
+            if piece_to_move.new_position_posible(wanted_pos, brd.squares, movements, num_movements, brd):
 
                 if piece_to_move.color == turn:  # move only if its' your turn
                     # Update turn and number of movement:
@@ -40,21 +119,19 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, 
                                                                 1, wanted_pos[1]]
                             capture_piece(captured_pieces,
                                           symbol_to_capture, all_pieces)
-                        else:
-                            # if not empty, it's a capture:
-                            if not piece_to_move.position_empty(wanted_pos, brd.squares):
-                                symbol_to_capture = brd.squares[wanted_pos[0],
-                                                                wanted_pos[1]]
-                                capture_piece(captured_pieces,
-                                              symbol_to_capture, all_pieces)
-                    else:
-                        # if not empty, it's a capture:
-                        is_enpassant_bool = False
-                        if not piece_to_move.position_empty(wanted_pos, brd.squares):
-                            symbol_to_capture = brd.squares[wanted_pos[0],
-                                                            wanted_pos[1]]
-                            capture_piece(captured_pieces,
-                                          symbol_to_capture, all_pieces)
+
+                    # check if it's castling move if it's a king:
+                    is_king_bool = piece_to_move.symbol in [5, 29]
+                    if is_king_bool:
+                        castling_type, is_castling_bool = piece_to_move.is_castling(
+                            wanted_pos, brd.squares, movements, num_movements, brd)
+
+                    # if not empty, it's a capture:
+                    if not piece_to_move.position_empty(wanted_pos, brd.squares):
+                        symbol_to_capture = brd.squares[wanted_pos[0],
+                                                        wanted_pos[1]]
+                        capture_piece(captured_pieces,
+                                      symbol_to_capture, all_pieces)
 
                     # perform movement:
                     old_pos, new_pos = piece_to_move.new_position(
@@ -63,7 +140,7 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, 
 
                     # Update board:
                     brd.update_board(old_pos, new_pos,
-                                     turn, is_enpassant_bool, piece_to_move.symbol)
+                                     turn, is_enpassant_bool, piece_to_move.symbol, castling_type, is_castling_bool)
 
                     # update counters:
                     num_movements += 1
