@@ -1,3 +1,33 @@
+def create_piece_promoted(new_piece_name, pawn_code, new_position):
+    import classes as cl
+    row = new_position[0]
+    col = new_position[1]
+    if row == 7:
+        color = "white"
+        if new_piece_name == "queen":
+            new_piece = cl.queen("queen_new", [row, col], "Active", color, int(
+                str(40) + str(pawn_code)))
+        elif new_piece_name == "knight":
+            new_piece = cl.knight("knight_new", [row, col], "Active", color, int(
+                str(50) + str(pawn_code)))
+        elif new_piece_name == "bishop":
+            new_piece = cl.bishop("bishop_new", [row, col], "Active", color, int(
+                str(60) + str(pawn_code)))
+    elif row == 0:
+        color = "black"
+        if new_piece_name == "queen":
+            new_piece = cl.queen("queen_new", [row, col], "Active", color, int(
+                str(70) + str(pawn_code)))
+        elif new_piece_name == "knight":
+            new_piece = cl.knight("knight_new", [row, col], "Active", color, int(
+                str(80) + str(pawn_code)))
+        elif new_piece_name == "bishop":
+            new_piece = cl.bishop("bishop_new", [row, col], "Active", color, int(
+                str(90) + str(pawn_code)))
+
+    return(new_piece)
+
+
 def get_position(number, brd):
     import numpy as np
     position = np.where(brd.squares == number)
@@ -88,72 +118,84 @@ def update_movements(old_pos, new_pos, symbol, movements, num_movements):
     print(movements)
 
 
-def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, captured_pieces, movements):
+def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, captured_pieces, movements, promoted_piece):
     is_enpassant_bool = False
     castling_type = ""
     is_castling_bool = False
-
-    if piece_to_move.color != turn:
-        print("It's turn for ", turn, ".Please select a ", turn, "piece.")
+    end_game = False
+    new_piece = ""
+    if piece_to_move == "":  # check if it's tryin to move promoted piece when there has not been promotion actually
+        print("Illegal move, there has not been any promotion yet. Try again.")
     else:
-        if piece_to_move.status == "Inactive":
-            print(piece_to_move.name,
-                  " is not in the board (has been previously captured). Please, choose another piece to move.")
+        if piece_to_move.color != turn:
+            print("It's turn for ", turn, ".Please select a ", turn, "piece.")
         else:
-            if piece_to_move.new_position_posible(wanted_pos, brd.squares, movements, num_movements, brd):
+            if piece_to_move.status == "Inactive":
+                print(piece_to_move.name,
+                      " is not in the board (has been previously captured). Please, choose another piece to move.")
+            else:
+                if piece_to_move.new_position_posible(wanted_pos, brd.squares, movements, num_movements, brd):
 
-                if piece_to_move.color == turn:  # move only if its' your turn
-                    # Update turn and number of movement:
+                    if piece_to_move.color == turn:  # move only if its' your turn
+                        # Update turn and number of movement:
 
-                    # check if it's enpassant move if it's a pawn:
-                    is_pawn_bool = piece_to_move.symbol in range(9, 25)
-                    if is_pawn_bool:
-                        is_enpassant_bool = piece_to_move.is_enpassant(
-                            wanted_pos, brd.squares, movements, num_movements)
-                        if is_enpassant_bool:
-                            if turn == "white":
-                                symbol_to_capture = brd.squares[wanted_pos[0] -
-                                                                1, wanted_pos[1]]
-                            elif turn == "black":
-                                symbol_to_capture = brd.squares[wanted_pos[0] +
-                                                                1, wanted_pos[1]]
+                        # check if it's enpassant move if it's a pawn:
+                        is_pawn_bool = piece_to_move.symbol in range(9, 25)
+                        if is_pawn_bool:
+                            is_enpassant_bool = piece_to_move.is_enpassant(
+                                wanted_pos, brd.squares, movements, num_movements)
+                            if is_enpassant_bool:
+                                if turn == "white":
+                                    symbol_to_capture = brd.squares[wanted_pos[0] -
+                                                                    1, wanted_pos[1]]
+                                elif turn == "black":
+                                    symbol_to_capture = brd.squares[wanted_pos[0] +
+                                                                    1, wanted_pos[1]]
+                                capture_piece(captured_pieces,
+                                              symbol_to_capture, all_pieces)
+
+                        # check if it's castling move if it's a king:
+                        is_king_bool = piece_to_move.symbol in [5, 29]
+                        if is_king_bool:
+                            castling_type, is_castling_bool = piece_to_move.is_castling(
+                                wanted_pos, brd.squares, movements, num_movements, brd)
+
+                        # if not empty, it's a capture:
+                        if not piece_to_move.position_empty(wanted_pos, brd.squares):
+                            symbol_to_capture = brd.squares[wanted_pos[0],
+                                                            wanted_pos[1]]
                             capture_piece(captured_pieces,
                                           symbol_to_capture, all_pieces)
 
-                    # check if it's castling move if it's a king:
-                    is_king_bool = piece_to_move.symbol in [5, 29]
-                    if is_king_bool:
-                        castling_type, is_castling_bool = piece_to_move.is_castling(
-                            wanted_pos, brd.squares, movements, num_movements, brd)
+                        # perform movement:
+                        old_pos, new_pos = piece_to_move.new_position(
+                            wanted_pos, brd.squares)
+                        print(piece_to_move.name, "moves to: ", new_pos)
 
-                    # if not empty, it's a capture:
-                    if not piece_to_move.position_empty(wanted_pos, brd.squares):
-                        symbol_to_capture = brd.squares[wanted_pos[0],
-                                                        wanted_pos[1]]
-                        capture_piece(captured_pieces,
-                                      symbol_to_capture, all_pieces)
+                        # check if it's a promotion:
+                        is_a_promotion_bool = (piece_to_move.symbol in range(9, 25)) & (
+                            (wanted_pos[0] == 0) or (wanted_pos[0] == 7))
 
-                    # perform movement:
-                    old_pos, new_pos = piece_to_move.new_position(
-                        wanted_pos, brd.squares)
-                    print(piece_to_move.name, "moves to: ", new_pos)
+                        if is_a_promotion_bool:
+                            new_piece = brd.update_board(old_pos, new_pos,
+                                                         turn, is_enpassant_bool, piece_to_move.symbol, castling_type, is_castling_bool, is_a_promotion_bool, promoted_piece)
 
-                    # Update board:
-                    brd.update_board(old_pos, new_pos,
-                                     turn, is_enpassant_bool, piece_to_move.symbol, castling_type, is_castling_bool)
+                        # Update board:
+                        brd.update_board(old_pos, new_pos,
+                                         turn, is_enpassant_bool, piece_to_move.symbol, castling_type, is_castling_bool, is_a_promotion_bool, promoted_piece)
 
-                    # update counters:
-                    num_movements += 1
-                    if num_movements % 2 == 0:
-                        turn = "white"
-                    else:
-                        turn = "black"
+                        # update counters:
+                        num_movements += 1
+                        if num_movements % 2 == 0:
+                            turn = "white"
+                        else:
+                            turn = "black"
 
-                    # update movements history
-                    update_movements(
-                        old_pos, new_pos, piece_to_move.symbol, movements, num_movements)
+                        # update movements history
+                        update_movements(
+                            old_pos, new_pos, piece_to_move.symbol, movements, num_movements)
 
-            else:
-                print("Movement Illegal. please choose another movement")
-    end_game = False
-    return(end_game, num_movements, turn)
+                else:
+                    print("Movement Illegal. please choose another movement")
+
+    return(end_game, num_movements, turn, new_piece)

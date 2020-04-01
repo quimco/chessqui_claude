@@ -1,7 +1,3 @@
-# test catling
-
-# test white king king side castle:
-
 import numpy as np
 import board as br
 import pieces_movement_functions as pm
@@ -47,6 +43,7 @@ phb = cl.pawn("pawn_h_black", [6, 7], "Active", "black", 24)
 
 captured_pieces = []
 num_movements = 0
+piece_to_promote = "queen"
 all_pieces = [rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
               phw, rqb, kqb, bqb, qb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb]
 turn = "white"
@@ -63,8 +60,8 @@ piece_to_move = kw
 print("**********************************")
 print("Turn: ", turn)
 print("Number of movements done: ", num_movements)
-end_game, num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
-                                              brd, all_pieces, num_movements, turn, captured_pieces, movements)
+end_game, num_movements, turn, new_piece = pm.move_piece(piece_to_move, wanted_pos,
+                                                         brd, all_pieces, num_movements, turn, captured_pieces, movements, piece_to_promote)
 gui.print_board_ascii(brd)
 
 brd.squares = np.array([[1, 2, 3, 4, 5, 0, 0, 8], [9, 10, 11, 12, 13, 14, 15, 16], [0, 0, 0, 0, 0, 28, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [
@@ -76,8 +73,9 @@ brd.squares = np.array([[1, 2, 3, 4, 5, 0, 0, 8], [9, 10, 11, 12, 13, 14, 15, 16
 # print("**********************************")
 # print("Turn: ", turn)
 # print("Number of movements done: ", num_movements)
-# end_game, num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
-#                                               brd, all_pieces, num_movements, turn, captured_pieces, movements)
+# end_game, num_movements, turn, new_piece = pm.move_piece(piece_to_move, wanted_pos,
+#                                                         brd, all_pieces, num_movements, turn, captured_pieces, movements, piece_to_promote)
+
 # gui.print_board_ascii(brd)
 
 brd.squares = np.array([[1, 0, 0, 0, 5, 0, 0, 8], [9, 10, 11, 12, 13, 14, 15, 16], [0, 0, 0, 0, 28, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [
@@ -89,8 +87,8 @@ piece_to_move = kw
 print("**********************************")
 print("Turn: ", turn)
 print("Number of movements done: ", num_movements)
-end_game, num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
-                                              brd, all_pieces, num_movements, turn, captured_pieces, movements)
+end_game, num_movements, turn, new_piece = pm.move_piece(piece_to_move, wanted_pos,
+                                                         brd, all_pieces, num_movements, turn, captured_pieces, movements, piece_to_promote)
 gui.print_board_ascii(brd)
 
 
@@ -103,8 +101,9 @@ piece_to_move = kb
 print("**********************************")
 print("Turn: ", turn)
 print("Number of movements done: ", num_movements)
-end_game, num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
-                                              brd, all_pieces, num_movements, turn, captured_pieces, movements)
+end_game, num_movements, turn, new_piece = pm.move_piece(piece_to_move, wanted_pos,
+                                                         brd, all_pieces, num_movements, turn, captured_pieces, movements, piece_to_promote)
+
 gui.print_board_ascii(brd)
 
 print(brd.squares)
@@ -113,6 +112,7 @@ piece_to_move = paw
 print("**********************************")
 print("Turn: ", turn)
 print("Number of movements done: ", num_movements)
-end_game, num_movements, turn = pm.move_piece(piece_to_move, wanted_pos,
-                                              brd, all_pieces, num_movements, turn, captured_pieces, movements)
+end_game, num_movements, turn, new_piece = pm.move_piece(piece_to_move, wanted_pos,
+                                                         brd, all_pieces, num_movements, turn, captured_pieces, movements, piece_to_promote)
+
 gui.print_board_ascii(brd)

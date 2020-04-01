@@ -20,9 +20,8 @@ About me:
 - I'm a Chess fan
 
 Note:
-This project is being developed during the COVID-19 pandemia. Basically, is a good way to stay intellectually active, learn new skills, and stay psychologycally strong during the confinement (19 days so far and counting... take care and STAY HOME!)
+This project is being developed during the COVID-19 pandemia. Basically, is a good way to stay intellectually active, learn new skills, and stay psychologycally strong during the confinement (21 days so far and counting... take care and STAY HOME!)
 
 
 PENDING:
-- Promoting
 - Check
