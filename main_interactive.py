@@ -3,6 +3,7 @@ import board as br
 import pieces_movement_functions as pm
 import classes as cl
 import gui as gui
+import pandas as pd
 
 
 rqw = cl.rook("rook_queen_white", [0, 0], "Active", "white", 1)

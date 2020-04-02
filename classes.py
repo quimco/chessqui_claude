@@ -2,6 +2,7 @@
 
 import numpy as np
 from pieces_movement_functions import square_attacked
+from pieces_movement_functions import get_position
 
 
 class piece():
@@ -25,6 +26,22 @@ class piece():
         self.current_position = new_position
         print("New Position: ", self.current_position)
         return(self.old_position, self.current_position)
+
+    def new_pos_avoids_check(self, turn, movements, num_movements, brd, new_position, is_enpassant_bool, castling_type, is_castling_bool, is_a_promotion_bool, promoted_piece):
+        import copy
+
+        aux_board = copy.deepcopy(brd)
+        aux_board.update_board(self.current_position, new_position, turn,
+                               is_enpassant_bool, self.symbol, castling_type, is_castling_bool, is_a_promotion_bool, promoted_piece)
+        if turn == "white":
+            king_symbol = 5
+        else:
+            king_symbol = 29
+        pos_king = get_position(king_symbol, aux_board)
+        king_in_check_bool = square_attacked(
+            turn, pos_king, movements, num_movements, aux_board)
+        print("Movement avoids check?:", not king_in_check_bool)
+        return(not king_in_check_bool)
 
     @classmethod
     def position_within_board(cls, position):
@@ -177,6 +194,7 @@ class bishop(piece):
             else:
                 self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
                 ).get_color(board_status[self.current_position[0], self.current_position[1]])
+
             print("** Movement belongs to piece? :", self.bishop_movement_bool)
             print("** Is the path free? :", self.positions_inbetween_bool)
             print("** Pieces are of different color? :",
