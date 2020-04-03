@@ -25,7 +25,7 @@ phw = cl.pawn("pawn_h_white", [1, 7], "Active", "white", 16)
 
 rqb = cl.rook("rook_queen_black", [7, 0], "Active", "black", 25)
 kqb = cl.knight("knight_queen_black", [7, 1], "Active", "black", 26)
-bqb = cl.bishop("bishop_queen_black", [7, 2], "Active", "black", 27)
+bqb = cl.bishop("bishop_queen_black", [6, 3], "Active", "black", 27)
 qb = cl.queen("queen_black", [7, 3], "Active", "black", 28)
 kb = cl.king_black("king_black", [7, 4], "Active", "black", 29)
 bkb = cl.bishop("bishop_king_black", [7, 5], "Active", "black", 30)
@@ -51,8 +51,8 @@ brd = br.board()
 movements = pd.DataFrame(columns=[
                          "piece", "num_mov", "prev_row", "prev_col", "curr_row", "curr_col"], dtype=np.int8)
 
-brd.squares = np.array([[0, 0, 0, 0, 5, 0, 0, 8], [0, 0, 0, 12, 0, 0, 0, 16], [0, 0, 0, 0, 28, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [
-                       0, 0, 0, 0, 0, 0, 0, 0], [9, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 29, 0, 0, 0]])
+brd.squares = np.array([[0, 0, 0, 0, 5, 0, 0, 8], [0, 0, 0, 12, 0, 0, 0, 16], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [
+                       0, 0, 0, 0, 0, 0, 0, 0], [9, 18, 0, 27, 0, 0, 0, 0], [0, 0, 0, 0, 29, 0, 0, 0]])
 print(brd.squares)
 
 wanted_pos = [7, 0]
@@ -66,8 +66,8 @@ end_game, num_movements, turn, new_piece = pm.move_piece(piece_to_move, wanted_p
 gui.print_board_ascii(brd)
 
 
-wanted_pos = [7, 5]
-piece_to_move = kb
+wanted_pos = [7, 2]
+piece_to_move = bqb
 piece_to_promote = ""
 print("**********************************")
 print("Turn: ", turn)
@@ -76,7 +76,7 @@ end_game, num_movements, turn, __ = pm.move_piece(piece_to_move, wanted_pos,
                                                   brd, all_pieces, num_movements, turn, captured_pieces, movements, piece_to_promote)
 gui.print_board_ascii(brd)
 
-wanted_pos = [6, 1]
+wanted_pos = [7, 2]
 piece_to_move = new_piece
 piece_to_promote = ""
 print("**********************************")

@@ -15,9 +15,10 @@ class piece():
         self.symbol = symbol
 
     def get_color(self, symbol):
-        if symbol in range(1, 17):
+        if symbol in range(1, 17) or symbol in range(400, 700):
             return("white")
-        return("black")
+        elif symbol in range(17, 33) or symbol in range(700, 1000):
+            return("black")
 
     def new_position(self, new_position, board_status):
         print("Current Position: ", self.current_position)

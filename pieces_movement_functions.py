@@ -37,17 +37,28 @@ def get_position(number, brd):
 
 
 def convert_symbol_to_varnames(all_symbols):
+    # TODO: only two extra queens from (paw,pbw) hardcoded. redo
     import numpy as np
     all_pieces_names = np.array(["rqw", "kqw", "bqw", "qw", "kw", "bkw", "kkw", "rkw", "paw", "pbw", "pcw", "pdw", "pew", "pfw", "pgw",
-                                 "phw", "pab", "pbb", "pcb", "pdb", "peb", "pfb", "pgb", "phb", "rqb", "kqb", "bqb", "qb", "kb", "bkb", "kkb", "rkb"])
-    inexes = all_symbols - 1
-    return(all_pieces_names[inexes])
+                                 "phw", "pab", "pbb", "pcb", "pdb", "peb", "pfb", "pgb", "phb", "rqb", "kqb", "bqb", "qb", "kb", "bkb", "kkb", "rkb",
+                                 "qw_n1", "qw_n2"])
+    indexes_init = all_symbols[all_symbols <= 32] - 1
+    indexes_new = []
+    indexes_new2 = []
+    if 409 in all_symbols:
+        indexes_new = [32]
+    if 410 in all_symbols:
+        indexes_new2 = [33]
+    indexes = list(np.concatenate(
+        (indexes_init, indexes_new, indexes_new2), axis=None).astype(int))
+    return(all_pieces_names[indexes])
 
 
 def square_attacked(color, square_to_check, movements, num_movements, brd):
 
     # TODO: How can initilize pieces and aviod this:
     import classes as cl
+    import numpy as np
     rqw = cl.rook("rook_queen_white", [0, 0], "Active", "white", 1)
     kqw = cl.knight("knight_queen_white", [0, 1], "Active", "white", 2)
     bqw = cl.bishop("bishop_queen_white", [0, 2], "Active", "white", 3)
@@ -83,13 +94,24 @@ def square_attacked(color, square_to_check, movements, num_movements, brd):
     pfb = cl.pawn("pawn_f_black", [6, 5], "Active", "black", 22)
     pgb = cl.pawn("pawn_g_black", [6, 6], "Active", "black", 23)
     phb = cl.pawn("pawn_h_black", [6, 7], "Active", "black", 24)
+
+    qw_n1 = cl.queen("queen_white_new1", [0, 0], "Active", "white", 409)
+    qw_n2 = cl.queen("queen_white_new2", [0, 0], "Active", "white", 410)
+
     pieces_flatten = brd.squares.flatten()
     if color == "white":
-        pieces_attacking = pieces_flatten[(
+        aa = pieces_flatten[(
             pieces_flatten >= 17) & (pieces_flatten <= 32)]
+        bb = pieces_flatten[(
+            pieces_flatten >= 717) & (pieces_flatten <= 932)]
+        pieces_attacking = np.concatenate((aa, bb), axis=None)
+
     elif color == "black":
-        pieces_attacking = pieces_flatten[(
+        aa = pieces_flatten[(
             pieces_flatten >= 1) & (pieces_flatten <= 16)]
+        bb = pieces_flatten[(
+            pieces_flatten >= 409) & (pieces_flatten <= 616)]
+        pieces_attacking = np.concatenate((aa, bb), axis=None)
     pieces_attacking_names = convert_symbol_to_varnames(
         pieces_attacking)
 
@@ -136,6 +158,8 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, 
                       " is not in the board (has been previously captured). Please, choose another piece to move.")
             else:
                 if piece_to_move.new_position_posible(wanted_pos, brd.squares, movements, num_movements, brd):
+                    is_a_promotion_bool = (piece_to_move.symbol in range(9, 25)) & (
+                        (wanted_pos[0] == 0) or (wanted_pos[0] == 7))
                     if piece_to_move.new_pos_avoids_check(turn, movements, num_movements, brd, wanted_pos, is_enpassant_bool, castling_type, is_castling_bool, is_a_promotion_bool, promoted_piece):
                         if piece_to_move.color == turn:  # move only if its' your turn
                             # Update turn and number of movement:
@@ -168,13 +192,13 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, 
                                 wanted_pos, brd.squares)
                             print(piece_to_move.name, "moves to: ", new_pos)
 
-                            # check if it's a promotion:
-                            is_a_promotion_bool = (piece_to_move.symbol in range(9, 25)) & (
-                                (wanted_pos[0] == 0) or (wanted_pos[0] == 7))
+                            # # check if it's a promotion:
+                            # is_a_promotion_bool = (piece_to_move.symbol in range(9, 25)) & (
+                            #     (wanted_pos[0] == 0) or (wanted_pos[0] == 7))
 
-                            if is_a_promotion_bool:  # TODO: em sembla que cridem dos cops a update board
-                                new_piece = brd.update_board(old_pos, new_pos,
-                                                             turn, is_enpassant_bool, piece_to_move.symbol, castling_type, is_castling_bool, is_a_promotion_bool, promoted_piece)
+                            # if is_a_promotion_bool:  # we call twice update_board but it's ok: if
+                            #     new_piece = brd.update_board(old_pos, new_pos,
+                            #                                  turn, is_enpassant_bool, piece_to_move.symbol, castling_type, is_castling_bool, is_a_promotion_bool, promoted_piece)
 
                             # perform capture if needed:
                             if not piece_to_move.position_empty(wanted_pos, brd.squares):
@@ -182,10 +206,11 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, 
                                                                 wanted_pos[1]]
                                 capture_piece(captured_pieces,
                                               symbol_to_capture, all_pieces)
+                                print("--It's a capture")
 
                             # Update board:
-                            brd.update_board(old_pos, new_pos,
-                                             turn, is_enpassant_bool, piece_to_move.symbol, castling_type, is_castling_bool, is_a_promotion_bool, promoted_piece)
+                            new_piece = brd.update_board(old_pos, new_pos,
+                                                         turn, is_enpassant_bool, piece_to_move.symbol, castling_type, is_castling_bool, is_a_promotion_bool, promoted_piece)
 
                             # update counters:
                             num_movements += 1

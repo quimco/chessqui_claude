@@ -47,3 +47,4 @@ class board():
             self.squares[new_position[0], new_position[1]
                          ] = self.prom_piece.symbol
             return(self.prom_piece)
+        return("")
