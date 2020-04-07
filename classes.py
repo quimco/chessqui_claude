@@ -152,16 +152,20 @@ class bishop(piece):
         # TODO: This can be simplified to look for coordinates between two pieces and find they are 0. For ALL PIECES one function
         # Check if there are pieces between current and new position:
         # min and max in order range() to work properly
-        first_x = min(new_position[0], self.current_position[0])
-        second_x = max(new_position[0], self.current_position[0])
+        #first_x = min(new_position[0], self.current_position[0])
+        #second_x = max(new_position[0], self.current_position[0])
         all_x = []
-        for i in range(first_x + 1, second_x):
+        stepx = 1 if new_position[0] > self.current_position[0] else -1
+        for i in range(self.current_position[0] + stepx, new_position[0], stepx):
             all_x.append(i)
 
-        first_y = min(new_position[1], self.current_position[1])
-        second_y = max(new_position[1], self.current_position[1])
+        #first_y = min(new_position[1], self.current_position[1])
+        #second_y = max(new_position[1], self.current_position[1])
+
         all_y = []
-        for j in range(first_y + 1, second_y):
+        stepy = 1 if new_position[1] > self.current_position[1] else -1
+
+        for j in range(self.current_position[1] + stepy, new_position[1], stepy):
             all_y.append(j)
 
         bool_seq = True
