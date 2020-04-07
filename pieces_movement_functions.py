@@ -140,7 +140,7 @@ def update_movements(old_pos, new_pos, symbol, movements, num_movements):
     print(movements)
 
 
-def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, captured_pieces, movements, promoted_piece):
+def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, captured_pieces, movements, promoted_piece, rkw, rqw, rkb, rqb):
     is_enpassant_bool = False
     castling_type = ""
     is_castling_bool = False
@@ -189,16 +189,18 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, 
 
                             # perform movement:
                             old_pos, new_pos = piece_to_move.new_position(
-                                wanted_pos, brd.squares)
+                                wanted_pos, brd.squares, is_castling_bool, castling_type)
                             print(piece_to_move.name, "moves to: ", new_pos)
 
-                            # # check if it's a promotion:
-                            # is_a_promotion_bool = (piece_to_move.symbol in range(9, 25)) & (
-                            #     (wanted_pos[0] == 0) or (wanted_pos[0] == 7))
-
-                            # if is_a_promotion_bool:  # we call twice update_board but it's ok: if
-                            #     new_piece = brd.update_board(old_pos, new_pos,
-                            #                                  turn, is_enpassant_bool, piece_to_move.symbol, castling_type, is_castling_bool, is_a_promotion_bool, promoted_piece)
+                            if is_castling_bool:
+                                __, __ = rkw.new_position(
+                                    wanted_pos, brd.squares, is_castling_bool, castling_type)
+                                __, __ = rqw.new_position(
+                                    wanted_pos, brd.squares, is_castling_bool, castling_type)
+                                __, __ = rkb.new_position(
+                                    wanted_pos, brd.squares, is_castling_bool, castling_type)
+                                __, __ = rqb.new_position(
+                                    wanted_pos, brd.squares, is_castling_bool, castling_type)
 
                             # perform capture if needed:
                             if not piece_to_move.position_empty(wanted_pos, brd.squares):
@@ -226,4 +228,4 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, 
                 else:
                     print("Movement Illegal. please choose another movement")
 
-    return(end_game, num_movements, turn, new_piece)
+    return(end_game, num_movements, turn, new_piece, rkw, rqw, rkb, rqb)
