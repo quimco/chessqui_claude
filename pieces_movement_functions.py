@@ -133,14 +133,14 @@ def capture_piece(captured_pieces, captured_piece, all_pieces):
             piece.status = "Inactive"
 
 
-def update_movements(old_pos, new_pos, symbol, movements, num_movements):
+def update_movements(old_pos, new_pos, symbol, movements, num_movements, pgn_mov):
     movements.loc[num_movements] = [symbol, num_movements,
-                                    old_pos[0], old_pos[1], new_pos[0], new_pos[1]]
+                                    old_pos[0], old_pos[1], new_pos[0], new_pos[1], pgn_mov]
     print("Movements so far:")
     print(movements)
 
 
-def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, captured_pieces, movements, promoted_piece, rkw, rqw, rkb, rqb):
+def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, captured_pieces, movements, promoted_piece, rkw, rqw, rkb, rqb, pgn_mov):
     is_enpassant_bool = False
     castling_type = ""
     is_castling_bool = False
@@ -223,7 +223,7 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, 
 
                             # update movements history
                             update_movements(
-                                old_pos, new_pos, piece_to_move.symbol, movements, num_movements)
+                                old_pos, new_pos, piece_to_move.symbol, movements, num_movements, pgn_mov)
 
                 else:
                     print("Movement Illegal. please choose another movement")
