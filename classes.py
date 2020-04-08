@@ -20,12 +20,39 @@ class piece():
         elif symbol in range(17, 33) or symbol in range(700, 1000):
             return("black")
 
-    def new_position(self, new_position, board_status):
+    def new_position(self, new_position, board_status, is_castling_bool, castling_type):
         print("Current Position: ", self.current_position)
         print("Wanted New Position: ", new_position)
-        self.old_position = self.current_position
-        self.current_position = new_position
-        print("New Position: ", self.current_position)
+        if not is_castling_bool:
+            self.old_position = self.current_position
+            self.current_position = new_position
+            print("New Position: ", self.current_position)
+        elif is_castling_bool:
+            print("Castling: ", castling_type)
+            if castling_type == "king_white_king_side":
+                self.old_position = self.current_position
+                if self.name == "rook_king_white":
+                    self.current_position = [0, 5]
+                elif self.name == "king_white":
+                    self.current_position = new_position
+            elif castling_type == "king_white_queen_side":
+                self.old_position = self.current_position
+                if self.name == "rook_queen_white":
+                    self.current_position = [0, 3]
+                elif self.name == "king_white":
+                    self.current_position = new_position
+            elif castling_type == "king_black_king_side":
+                self.old_position = self.current_position
+                if self.name == "rook_king_black":
+                    self.current_position = [7, 5]
+                elif self.name == "king_black":
+                    self.current_position = new_position
+            elif castling_type == "king_black_queen_side":
+                self.old_position = self.current_position
+                if self.name == "rook_queen_black":
+                    self.current_position = [7, 3]
+                elif self.name == "king_black":
+                    self.current_position = new_position
         return(self.old_position, self.current_position)
 
     def new_pos_avoids_check(self, turn, movements, num_movements, brd, new_position, is_enpassant_bool, castling_type, is_castling_bool, is_a_promotion_bool, promoted_piece):
@@ -151,16 +178,10 @@ class bishop(piece):
     def positions_inbetween(self, new_position, board_status):
         # TODO: This can be simplified to look for coordinates between two pieces and find they are 0. For ALL PIECES one function
         # Check if there are pieces between current and new position:
-        # min and max in order range() to work properly
-        #first_x = min(new_position[0], self.current_position[0])
-        #second_x = max(new_position[0], self.current_position[0])
         all_x = []
         stepx = 1 if new_position[0] > self.current_position[0] else -1
         for i in range(self.current_position[0] + stepx, new_position[0], stepx):
             all_x.append(i)
-
-        #first_y = min(new_position[1], self.current_position[1])
-        #second_y = max(new_position[1], self.current_position[1])
 
         all_y = []
         stepy = 1 if new_position[1] > self.current_position[1] else -1
@@ -532,95 +553,131 @@ class pawn(piece):
         else:
             # Define pawn movements:
             if self.color == "white":
-                # We chave to check color to know if it's in starting position and to move only forward:
-                if self.current_position[0] == 1:
-                    # moves only in y
-                    self.move_vertical_bool = new_position[1] == self.current_position[1]
-                    # moves only 1 or 2 and forward
-                    self.move_1_or_2_bool = (
-                        new_position[0] - self.current_position[0]) in [1, 2]
-                    # target square is empty:
-                    self.position_empty_bool = super().position_empty(new_position, board_status)
-                    # to move 2, no pieces in between:
-                    if new_position[0] - self.current_position[0] == 2:
-                        self.pos_to_check = [
-                            new_position[0] - 1, new_position[1]]
-                        self.move_2_posible_bool = super().position_empty(self.pos_to_check, board_status)
-                        return(self.move_vertical_bool & self.move_1_or_2_bool & self.position_empty_bool & self.move_2_posible_bool)
+                # check if it's trying to capture:
+                self.is_trying_capture_bool = (new_position[0] == self.current_position[0] + 1) & (
+                    (new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1))
+                if self.is_trying_capture_bool:
+                    if super().position_empty(new_position, board_status):
+                        # if new position is empty, capture  possible only if is enpassant:
+                        self.is_enpassant_bool = self.is_enpassant(
+                            new_position, board_status, movements, num_movements)
+                        return(self.is_enpassant_bool)
                     else:
-                        return(self.move_vertical_bool & self.position_empty_bool & self.move_1_or_2_bool)
-
-                else:
+                        # capture only possible if objective square is occupied by dif color piece:
+                        self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
+                        ).get_color(board_status[self.current_position[0], self.current_position[1]])
+                        self.capture_posible_bool = self.pieces_different_colors_bool
+                        return(self.capture_posible_bool)
+                else:  # if it is not trying to capture:
                     # moves only forward
-                    self.moves_forward = new_position[0] > self.current_position[0]
-                    # check if it's trying to capture:
-                    self.is_trying_capture_bool = (new_position[0] == self.current_position[0] + 1) & (
-                        (new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1))
-                    if self.is_trying_capture_bool:
-                        if super().position_empty(new_position, board_status):
-                            # if new position is empty, capture  possible only if is enpassant:
-                            self.is_enpassant_bool = self.is_enpassant(
-                                new_position, board_status, movements, num_movements)
-                            return(self.is_enpassant_bool)
+                    self.moves_forward_bool = (new_position[0] > self.current_position[0]) & (
+                        new_position[1] == self.current_position[1])
+                    # Is the objective square empty?(can't be occupupied as capture is diagonal)
+                    # With this, we are sure that when apply capture function we are only capturing if it is a capture movement
+                    self.position_empty_bool = super().position_empty(new_position, board_status)
+                    print(
+                        "Pawn_ not a capture; Is the target square empty? ", self.position_empty_bool)
+                    # check it moves only in y and one step forward or 2 if first move:
+                    if self.current_position[0] == 1:
+                        # moves only 1 or 2 and forward
+                        self.move_1_or_2_bool = (
+                            new_position[0] - self.current_position[0]) in [1, 2]
+                        self.move_vert_forward_bool = new_position[1] == self.current_position[1]
+                        # to move 2, no pieces in between:
+                        if new_position[0] - self.current_position[0] == 2:
+                            self.pos_to_check = [
+                                new_position[0] - 1, new_position[1]]
+                            self.move_2_posible_bool = super().position_empty(self.pos_to_check, board_status)
+                            return(self.move_1_or_2_bool & self.move_vert_forward_bool & self.position_empty_bool & self.move_2_posible_bool & self.moves_forward_bool)
                         else:
-                            # capture only possible if objective square is occupied by dif color piece:
-                            self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
-                            ).get_color(board_status[self.current_position[0], self.current_position[1]])
-                            self.capture_posible_bool = self.pieces_different_colors_bool
-                            return(self.capture_posible_bool)
-                    else:  # if it is not trying to capture:
-                        # Is the objective square empty?(can't be occupupied as capture is diagonal)
-                        # With this, we are sure that when apply capture function we are only capturing if it is a capture movement
-                        self.position_empty_bool = super().position_empty(new_position, board_status)
-                        print(
-                            "Pawn_ not a capture; Is the target square empty? ", self.position_empty_bool)
-                        # check it moves only in y and one step forward:
-                        self.move_one_vert_forward = (new_position[1] == self.current_position[1]) & (
+                            return(self.move_1_or_2_bool & self.move_vert_forward_bool & self.position_empty_bool & self.moves_forward_bool)
+                    elif self.current_position[0] != 1:
+                        self.move_1_bool = (
                             new_position[0] - self.current_position[0]) == 1
-                        print("Pawn_ moves verically and one step forward? ",
-                              self.move_one_vert_forward)
-                        return(self.position_empty_bool & self.move_one_vert_forward)
+                    return(self.position_empty_bool & self.moves_forward_bool & self.move_1_bool)
             elif self.color == "black":
-                if self.current_position[0] == 6:
-                    # moves only in y
-                    self.move_vertical_bool = new_position[1] == self.current_position[1]
-                    # moves only 1 or 2 and forward
-                    self.move_1_or_2_bool = (
-                        new_position[0] - self.current_position[0]) in [-1, -2]
-                    # target square is empty:
-                    self.position_empty_bool = super().position_empty(new_position, board_status)
-                    # to move 2, no pieces in between:
-                    if new_position[0] - self.current_position[0] == - 2:
-                        self.pos_to_check = [
-                            new_position[0] + 1, new_position[1]]
-                        self.move_2_posible_bool = super().position_empty(self.pos_to_check, board_status)
-                        return(self.move_vertical_bool & self.move_1_or_2_bool & self.position_empty_bool & self.move_2_posible_bool)
+                # check if it's trying to capture:
+                self.is_trying_capture_bool = (new_position[0] == self.current_position[0] - 1) & (
+                    (new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1))
+                if self.is_trying_capture_bool:
+                    if super().position_empty(new_position, board_status):
+                        # if new position is empty, capture  possible only if is enpassant:
+                        self.is_enpassant_bool = self.is_enpassant(
+                            new_position, board_status, movements, num_movements)
+                        return(self.is_enpassant_bool)
                     else:
-                        return(self.move_vertical_bool & self.position_empty_bool & self.move_1_or_2_bool)
-
-                else:
+                        # capture only possible if objective square is occupied by dif color piece:
+                        self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
+                        ).get_color(board_status[self.current_position[0], self.current_position[1]])
+                        self.capture_posible_bool = self.pieces_different_colors_bool
+                        return(self.capture_posible_bool)
+                else:  # if it is not trying to capture:
                     # moves only forward
-                    self.moves_forward = new_position[0] < self.current_position[0]
-                    # check if it's trying to capture:
-                    self.is_trying_capture_bool = (new_position[0] == self.current_position[0] - 1) & (
-                        (new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1))
-                    if self.is_trying_capture_bool:
-                        if super().position_empty(new_position, board_status):  # if new position is empty, capture not possible
-                            # if new position is empty, capture  possible only if is enpassant:
-                            self.is_enpassant_bool = self.is_enpassant(
-                                new_position, board_status, movements, num_movements)
-                            return(self.is_enpassant_bool)
+                    self.moves_forward_bool = (new_position[0] < self.current_position[0]) & (
+                        new_position[1] == self.current_position[1])
+                    # Is the objective square empty?(can't be occupupied as capture is diagonal)
+                    # With this, we are sure that when apply capture function we are only capturing if it is a capture movement
+                    self.position_empty_bool = super().position_empty(new_position, board_status)
+                    print(
+                        "Pawn_ not a capture; Is the target square empty? ", self.position_empty_bool)
+                    # check it moves only in y and one step forward or 2 if first move:
+                    if self.current_position[0] == 6:
+                        # moves only 1 or 2 and forward
+                        self.move_1_or_2_bool = (
+                            new_position[0] - self.current_position[0]) in [-1, -2]
+                        self.move_vert_forward_bool = new_position[1] == self.current_position[1]
+                        # to move 2, no pieces in between:
+                        if new_position[0] - self.current_position[0] == -2:
+                            self.pos_to_check = [
+                                new_position[0] + 1, new_position[1]]
+                            self.move_2_posible_bool = super().position_empty(self.pos_to_check, board_status)
+                            return(self.move_1_or_2_bool & self.move_vert_forward_bool & self.position_empty_bool & self.move_2_posible_bool & self.moves_forward_bool)
                         else:
-                            # capture only possible if objective square is occupied by dif color piece:
-                            self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
-                            ).get_color(board_status[self.current_position[0], self.current_position[1]])
-                            self.capture_posible_bool = self.pieces_different_colors_bool
-                            return(self.capture_posible_bool)
-                    else:  # if it is not trying to capture:
-                        # Is the objective square empty?(can't be occupupied as capture is diagonal)
-                        # With this, we are sure that when apply capture function we are only capturing if it is a capture movement
-                        self.position_empty_bool = super().position_empty(new_position, board_status)
-                        # check it moves only in y and one step forward:
-                        self.move_one_vert_forward = (new_position[1] == self.current_position[1]) & (
+                            return(self.move_1_or_2_bool & self.move_vert_forward_bool & self.position_empty_bool & self.moves_forward_bool)
+                    elif self.current_position[0] != 6:
+                        self.move_1_bool = (
                             new_position[0] - self.current_position[0]) == -1
-                        return(self.position_empty_bool & self.move_one_vert_forward)
+                    return(self.position_empty_bool & self.moves_forward_bool & self.move_1_bool)
+                # if self.current_position[0] == 6:
+                #     # moves only in y
+                #     self.move_vertical_bool = new_position[1] == self.current_position[1]
+                #     # moves only 1 or 2 and forward
+                #     self.move_1_or_2_bool = (
+                #         new_position[0] - self.current_position[0]) in [-1, -2]
+                #     # target square is empty:
+                #     self.position_empty_bool = super().position_empty(new_position, board_status)
+                #     # to move 2, no pieces in between:
+                #     if new_position[0] - self.current_position[0] == - 2:
+                #         self.pos_to_check = [
+                #             new_position[0] + 1, new_position[1]]
+                #         self.move_2_posible_bool = super().position_empty(self.pos_to_check, board_status)
+                #         return(self.move_vertical_bool & self.move_1_or_2_bool & self.position_empty_bool & self.move_2_posible_bool)
+                #     else:
+                #         return(self.move_vertical_bool & self.position_empty_bool & self.move_1_or_2_bool)
+
+                # else:
+                #     # moves only forward
+                #     self.moves_forward = new_position[0] < self.current_position[0]
+                #     # check if it's trying to capture:
+                #     self.is_trying_capture_bool = (new_position[0] == self.current_position[0] - 1) & (
+                #         (new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1))
+                #     if self.is_trying_capture_bool:
+                #         if super().position_empty(new_position, board_status):  # if new position is empty, capture not possible
+                #             # if new position is empty, capture  possible only if is enpassant:
+                #             self.is_enpassant_bool = self.is_enpassant(
+                #                 new_position, board_status, movements, num_movements)
+                #             return(self.is_enpassant_bool)
+                #         else:
+                #             # capture only possible if objective square is occupied by dif color piece:
+                #             self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
+                #             ).get_color(board_status[self.current_position[0], self.current_position[1]])
+                #             self.capture_posible_bool = self.pieces_different_colors_bool
+                #             return(self.capture_posible_bool)
+                #     else:  # if it is not trying to capture:
+                #         # Is the objective square empty?(can't be occupupied as capture is diagonal)
+                #         # With this, we are sure that when apply capture function we are only capturing if it is a capture movement
+                #         self.position_empty_bool = super().position_empty(new_position, board_status)
+                #         # check it moves only in y and one step forward:
+                #         self.move_one_vert_forward = (new_position[1] == self.current_position[1]) & (
+                #             new_position[0] - self.current_position[0]) == -1
+                #         return(self.position_empty_bool & self.move_one_vert_forward)

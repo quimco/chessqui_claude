@@ -20,12 +20,11 @@ About me:
 - I'm a Chess fan
 
 Note:
-This project is being developed during the COVID-19 pandemia. Basically, is a good way to stay intellectually active, learn new skills, and stay psychologycally strong during the confinement (22 days so far and counting... take care and STAY HOME!)
+This project is being developed during the COVID-19 pandemia. Basically, is a good way to stay intellectually active, learn new skills, and stay psychologycally strong during the confinement (26 days so far and counting... take care and STAY HOME!)
 
 
 ONGOING:
-- Check mate
-- Create automated test to check all possibilites /look for bugs
+- Create automated test to check all possibilites /look for bugs thanks to PGN importer to run existing games.
 
 TODO:
-- FEN notation to run existing games
+- FEN notation

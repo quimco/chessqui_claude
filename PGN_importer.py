@@ -1,0 +1,275 @@
+import numpy as np
+import board as br
+import pieces_movement_functions as pm
+import classes as cl
+import gui as gui
+import pandas as pd
+
+ff = "./pgn/Aronian.pgn"
+ftext = open(ff, "r")
+all_text = ftext.read().splitlines()
+
+size = len(all_text)
+idx_list = [idx + 1 for idx, val in
+            enumerate(all_text) if val == '']
+res = [all_text[i: j] for i, j in
+       zip([0] + idx_list, idx_list +
+           ([size] if idx_list[-1] != size else []))]
+
+all_games_notation = (list(res[i] for i in range(1, len(res), 2)))
+
+all_games2 = []
+for game in all_games_notation:
+    all_games2.append(" ". join(game))
+all_games3 = []
+for gg in all_games2:
+    li = list(gg.split(" "))
+    del li[-3:]
+    all_games3.append(li)
+
+white_movements = []
+black_movements = []
+all_movements = []
+for counter, value in enumerate(all_games3[0]):
+    vals_in_value = str.split(value, ".")
+    val = vals_in_value[len(vals_in_value) - 1]
+    if counter % 2 == 0:
+        white_movements.append(val)
+    else:
+        black_movements.append(val)
+    all_movements.append(val)
+
+print(all_movements)
+ftext.close()
+
+
+captured_pieces = []
+num_movements = 0
+
+turn = "white"
+brd = br.board()
+# TODO: !! No idea why, if I don't define nrd.squares outside board class, deepcopy of board in function new_pos_avoids_check doesn't work --> Investigate
+brd.squares = np.array([[1, 2, 3, 4, 5, 6, 7, 8], [9, 10, 11, 12, 13, 14, 15, 16], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [
+                       0, 0, 0, 0, 0, 0, 0, 0], [17, 18, 19, 20, 21, 22, 23, 24], [25, 26, 27, 28, 29, 30, 31, 32]], dtype=np.int32)
+col_names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
+df = pd.DataFrame(columns=[
+    "piece_type", "piece_name", "new_row", "new_col", "color", "num_movements"])
+d = dict({'K': ['king', 'k'], 'Q': ['queen', 'q'], 'B': [
+         'bishop', 'b'], 'N': ['knight', 'k'], 'R': ['rook', 'r']})
+movements = pd.DataFrame(columns=[
+                         "piece", "num_mov", "prev_row", "prev_col", "curr_row", "curr_col"], dtype=np.int8)
+piece_to_promote = ""
+
+
+def get_piece_name(pgn_symbol, color, new_position, board_status, movements, num_movements, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
+                   phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb):
+
+    if (pgn_symbol == 'N') & (color == "white"):
+        if kqw.new_position_posible(new_position, board_status, movements, num_movements, brd):
+            piece_name = 'kqw'
+        elif kkw.new_position_posible(new_position, board_status, movements, num_movements, brd):
+            piece_name = 'kkw'
+        else:
+            print("Movement illegal. No Knight available for this mevement")
+    if (pgn_symbol == 'N') & (color == "black"):
+        if kqb.new_position_posible(new_position, board_status, movements, num_movements, brd):
+            piece_name = 'kqb'
+        elif kkb.new_position_posible(new_position, board_status, movements, num_movements, brd):
+            piece_name = 'kkb'
+        else:
+            print("Movement illegal. No Knight available for this mevement")
+
+    if (pgn_symbol == 'B') & (color == "white"):
+        if bqw.new_position_posible(new_position, board_status, movements, num_movements, brd):
+            piece_name = 'bqw'
+        elif bkw.new_position_posible(new_position, board_status, movements, num_movements, brd):
+            piece_name = 'bkw'
+        else:
+            print("Movement illegal. No Bishop available for this mevement")
+    if (pgn_symbol == 'B') & (color == "black"):
+        if bqb.new_position_posible(new_position, board_status, movements, num_movements, brd):
+            piece_name = 'bqb'
+        elif bkb.new_position_posible(new_position, board_status, movements, num_movements, brd):
+            piece_name = 'bkb'
+        else:
+            print("Movement illegal. No Bishop available for this mevement")
+
+    if (pgn_symbol == 'R') & (color == "white"):
+        if rqw.new_position_posible(new_position, board_status, movements, num_movements, brd):
+            piece_name = 'rqw'
+        elif rkw.new_position_posible(new_position, board_status, movements, num_movements, brd):
+            piece_name = 'rkw'
+        else:
+            print("Movement illegal. No Rook available for this mevement")
+    if (pgn_symbol == 'R') & (color == "black"):
+        if rqb.new_position_posible(new_position, board_status, movements, num_movements, brd):
+            piece_name = 'rqb'
+        elif rkb.new_position_posible(new_position, board_status, movements, num_movements, brd):
+            piece_name = 'rkb'
+        else:
+            print("Movement illegal. No Rook available for this mevement")
+
+    if (pgn_symbol == 'K') & (color == "white"):
+        piece_name = 'kw'
+    if (pgn_symbol == 'K') & (color == "black"):
+        piece_name = 'kb'
+
+    if (pgn_symbol == 'Q') & (color == "white"):
+        piece_name = 'qw'
+    if (pgn_symbol == 'Q') & (color == "black"):
+        piece_name = 'qb'
+
+    return(piece_name)
+
+
+def convert_pgn_to_own(pgn_movements, brd, num_movements, turn, captured_pieces, movements, piece_to_promote):
+    rqw = cl.rook("rook_queen_white", [0, 0], "Active", "white", 1)
+    kqw = cl.knight("knight_queen_white", [0, 1], "Active", "white", 2)
+    bqw = cl.bishop("bishop_queen_white", [0, 2], "Active", "white", 3)
+    qw = cl.queen("queen_white", [0, 3], "Active", "white", 4)
+    kw = cl.king_white("king_white", [0, 4], "Active", "white", 5)
+    bkw = cl.bishop("bishop_king_white", [0, 5], "Active", "white", 6)
+    kkw = cl.knight("knight_king_white", [0, 6], "Active", "white", 7)
+    rkw = cl.rook("rook_king_white", [0, 7], "Active", "white", 8)
+
+    paw = cl.pawn("pawn_a_white", [1, 0], "Active", "white", 9)
+    pbw = cl.pawn("pawn_b_white", [1, 1], "Active", "white", 10)
+    pcw = cl.pawn("pawn_c_white", [1, 2], "Active", "white", 11)
+    pdw = cl.pawn("pawn_d_white", [1, 3], "Active", "white", 12)
+    pew = cl.pawn("pawn_e_white", [1, 4], "Active", "white", 13)
+    pfw = cl.pawn("pawn_f_white", [1, 5], "Active", "white", 14)
+    pgw = cl.pawn("pawn_g_white", [1, 6], "Active", "white", 15)
+    phw = cl.pawn("pawn_h_white", [1, 7], "Active", "white", 16)
+
+    rqb = cl.rook("rook_queen_black", [7, 0], "Active", "black", 25)
+    kqb = cl.knight("knight_queen_black", [7, 1], "Active", "black", 26)
+    bqb = cl.bishop("bishop_queen_black", [7, 2], "Active", "black", 27)
+    qb = cl.queen("queen_black", [7, 3], "Active", "black", 28)
+    kb = cl.king_black("king_black", [7, 4], "Active", "black", 29)
+    bkb = cl.bishop("bishop_king_black", [7, 5], "Active", "black", 30)
+    kkb = cl.knight("knight_king_black", [7, 6], "Active", "black", 31)
+    rkb = cl.rook("rook_king_black", [7, 7], "Active", "black", 32)
+
+    pab = cl.pawn("pawn_a_black", [6, 0], "Active", "black", 17)
+    pbb = cl.pawn("pawn_b_black", [6, 1], "Active", "black", 18)
+    pcb = cl.pawn("pawn_c_black", [6, 2], "Active", "black", 19)
+    pdb = cl.pawn("pawn_d_black", [6, 3], "Active", "black", 20)
+    peb = cl.pawn("pawn_e_black", [6, 4], "Active", "black", 21)
+    pfb = cl.pawn("pawn_f_black", [6, 5], "Active", "black", 22)
+    pgb = cl.pawn("pawn_g_black", [6, 6], "Active", "black", 23)
+    phb = cl.pawn("pawn_h_black", [6, 7], "Active", "black", 24)
+
+    all_pieces = [rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
+                  phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb]
+
+    for mov in pgn_movements:
+        if num_movements % 2 == 0:
+            row_king_castle = 0
+            col_king_castle = 6
+            row_queen_castle = 0
+            col_queen_castle = 2
+            letter = 'w'
+            color = "white"
+        else:
+            row_king_castle = 7
+            col_king_castle = 6
+            row_queen_castle = 7
+            col_queen_castle = 2
+            letter = 'b'
+            color = "black"
+        if mov[0].islower():
+            piece_type = "pawn"
+            piece_name = 'p' + mov[0] + letter
+            if mov[1] != 'x':
+                new_row = int(mov[1]) - 1
+                new_col = col_names.index(mov[0])
+                new_position = [new_row, new_col]
+                end_game, num_movements, turn, new_piece, rkw, rqw, rkb, rqb = pm.move_piece(vars()[piece_name], new_position,
+                                                                                             brd, all_pieces, num_movements, turn, captured_pieces, movements, piece_to_promote, rkw, rqw, rkb, rqb)
+                gui.print_board_ascii(brd)
+
+            elif mov[1] == 'x':
+                new_row = int(mov[3]) - 1
+                new_col = col_names.index(mov[2])
+                new_position = [new_row, new_col]
+                end_game, num_movements, turn, new_piece, rkw, rqw, rkb, rqb = pm.move_piece(vars()[piece_name], new_position,
+                                                                                             brd, all_pieces, num_movements, turn, captured_pieces, movements, piece_to_promote, rkw, rqw, rkb, rqb)
+                gui.print_board_ascii(brd)
+
+        elif not mov[0].islower():
+            if mov == 'O-O':
+                piece_type = "king"
+                new_row = row_king_castle
+                new_col = col_king_castle
+                piece_name = "k" + letter
+                new_position = [new_row, new_col]
+                end_game, num_movements, turn, new_piece, rkw, rqw, rkb, rqb = pm.move_piece(vars()[piece_name], new_position,
+                                                                                             brd, all_pieces, num_movements, turn, captured_pieces, movements, piece_to_promote, rkw, rqw, rkb, rqb)
+                gui.print_board_ascii(brd)
+
+            elif mov == 'O-O-O':
+                piece_type = "king"
+                new_row = row_queen_castle
+                new_col = col_queen_castle
+                piece_name = "k" + letter
+                new_position = [new_row, new_col]
+                end_game, num_movements, turn, new_piece, rkw, rqw, rkb, rqb = pm.move_piece(vars()[piece_name], new_position,
+                                                                                             brd, all_pieces, num_movements, turn, captured_pieces, movements, piece_to_promote, rkw, rqw, rkb, rqb)
+                gui.print_board_ascii(brd)
+
+            else:
+                piece_type = d[mov[0]][0]
+                if mov[1] != 'x':
+                    if mov[2].isdigit():
+                        new_row = int(mov[2]) - 1
+                        new_col = col_names.index(mov[1])
+                        new_position = [new_row, new_col]
+                        piece_name = get_piece_name(
+                            mov[0], color, new_position, brd.squares, movements, num_movements, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
+                            phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb)
+                        end_game, num_movements, turn, new_piece, rkw, rqw, rkb, rqb = pm.move_piece(vars()[piece_name], new_position,
+                                                                                                     brd, all_pieces, num_movements, turn, captured_pieces, movements, piece_to_promote, rkw, rqw, rkb, rqb)
+                        gui.print_board_ascii(brd)
+
+                    elif mov[2].isdigit():
+                        if mov[2] != 'x':
+                            new_row = int(mov[3]) - 1
+                            new_col = col_names.index(mov[2])
+                            new_position = [new_row, new_col]
+                            piece_name = get_piece_name(
+                                mov[0], color, new_position, brd.squares, movements, num_movements, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
+                                phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb)
+                            end_game, num_movements, turn, new_piece, rkw, rqw, rkb, rqb = pm.move_piece(vars()[piece_name], new_position,
+                                                                                                         brd, all_pieces, num_movements, turn, captured_pieces, movements, piece_to_promote, rkw, rqw, rkb, rqb)
+                            gui.print_board_ascii(brd)
+
+                        elif mov[2] == 'x':
+                            new_row = int(mov[4]) - 1
+                            new_col = col_names.index(mov[3])
+                            new_position = [new_row, new_col]
+                            piece_name = get_piece_name(
+                                mov[0], color, new_position, brd.squares, movements, num_movements, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
+                                phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb)
+                            end_game, num_movements, turn, new_piece, rkw, rqw, rkb, rqb = pm.move_piece(vars()[piece_name], new_position,
+                                                                                                         brd, all_pieces, num_movements, turn, captured_pieces, movements, piece_to_promote, rkw, rqw, rkb, rqb)
+                            gui.print_board_ascii(brd)
+
+                elif mov[1] == 'x':
+                    new_row = int(mov[3]) - 1
+                    new_col = col_names.index(mov[2])
+                    new_position = [new_row, new_col]
+                    piece_name = get_piece_name(
+                        mov[0], color, new_position, brd.squares, movements, num_movements, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
+                        phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb)
+                    end_game, num_movements, turn, new_piece, rkw, rqw, rkb, rqb = pm.move_piece(vars()[piece_name], new_position,
+                                                                                                 brd, all_pieces, num_movements, turn, captured_pieces, movements, piece_to_promote, rkw, rqw, rkb, rqb)
+                    gui.print_board_ascii(brd)
+
+        df.loc[num_movements-1] = [piece_type, piece_name,
+                                   new_row,  new_col, color, num_movements]
+    print(df)
+    return(df)
+
+
+convert_pgn_to_own(all_movements, brd,
+                   num_movements, turn, captured_pieces, movements, piece_to_promote)
