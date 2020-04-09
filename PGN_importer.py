@@ -67,14 +67,48 @@ def get_piece_name(mov, color, new_position, board_status, movements, num_moveme
     pgn_2nd_symbol = mov[1]
 
     if (pgn_symbol == 'N') & (color == "white"):
-        if kqw.new_position_posible(new_position, board_status, movements, num_movements, brd):
+        if kqw.new_position_posible(new_position, board_status, movements, num_movements, brd) & kkw.new_position_posible(new_position, board_status, movements, num_movements, brd):
+            if pgn_2nd_symbol.isdigit():
+                row1 = pm.get_position(2, brd)[0]
+                row2 = pm.get_position(7, brd)[0]
+                row_original = int(pgn_2nd_symbol)
+                if row1 == row_original:
+                    piece_name = 'kqw'
+                elif row2 == row_original:
+                    piece_name = 'kkw'
+            elif not pgn_2nd_symbol.isdigit():
+                col1 = pm.get_position(2, brd)[1]
+                col2 = pm.get_position(7, brd)[1]
+                col_original = col_names.index(pgn_2nd_symbol)
+                if col1 == col_original:
+                    piece_name = 'kqw'
+                elif col2 == col_original:
+                    piece_name = 'kkw'
+        elif kqw.new_position_posible(new_position, board_status, movements, num_movements, brd):
             piece_name = 'kqw'
         elif kkw.new_position_posible(new_position, board_status, movements, num_movements, brd):
             piece_name = 'kkw'
         else:
             print("Movement illegal. No Knight available for this mevement")
     if (pgn_symbol == 'N') & (color == "black"):
-        if kqb.new_position_posible(new_position, board_status, movements, num_movements, brd):
+        if kqb.new_position_posible(new_position, board_status, movements, num_movements, brd) & kkb.new_position_posible(new_position, board_status, movements, num_movements, brd):
+            if pgn_2nd_symbol.isdigit():
+                row1 = pm.get_position(26, brd)[0]
+                row2 = pm.get_position(31, brd)[0]
+                row_original = int(pgn_2nd_symbol)
+                if row1 == row_original:
+                    piece_name = 'kqb'
+                elif row2 == row_original:
+                    piece_name = 'kkb'
+            elif not pgn_2nd_symbol.isdigit():
+                col1 = pm.get_position(26, brd)[1]
+                col2 = pm.get_position(31, brd)[1]
+                col_original = col_names.index(pgn_2nd_symbol)
+                if col1 == col_original:
+                    piece_name = 'kqb'
+                elif col2 == col_original:
+                    piece_name = 'kkb'
+        elif kqb.new_position_posible(new_position, board_status, movements, num_movements, brd):
             piece_name = 'kqb'
         elif kkb.new_position_posible(new_position, board_status, movements, num_movements, brd):
             piece_name = 'kkb'
