@@ -36,22 +36,27 @@ def get_position(number, brd):
     return([pos0, pos1])
 
 
-def convert_symbol_to_varnames(all_symbols):
+def convert_symbol_to_varnames(wanted_symbols):
     # TODO: only two extra queens from (paw,pbw) hardcoded. redo
     import numpy as np
     all_pieces_names = np.array(["rqw", "kqw", "bqw", "qw", "kw", "bkw", "kkw", "rkw", "paw", "pbw", "pcw", "pdw", "pew", "pfw", "pgw",
                                  "phw", "pab", "pbb", "pcb", "pdb", "peb", "pfb", "pgb", "phb", "rqb", "kqb", "bqb", "qb", "kb", "bkb", "kkb", "rkb",
-                                 "qw_n1", "qw_n2"])
-    indexes_init = all_symbols[all_symbols <= 32] - 1
-    indexes_new = []
-    indexes_new2 = []
-    if 409 in all_symbols:
-        indexes_new = [32]
-    if 410 in all_symbols:
-        indexes_new2 = [33]
-    indexes = list(np.concatenate(
-        (indexes_init, indexes_new, indexes_new2), axis=None).astype(int))
-    return(all_pieces_names[indexes])
+                                 "qwa", "qwb", "qwc", "qwd", "qwe", "qwf", "qwg", "qwh", "qba", "qbb", "qbc", "qbd", "qbe", "qbf", "qbg", "qbh"])
+    all_symbols = np.array([*range(1, 33), *range(409, 417), *range(717, 725)])
+    dict_symb_names = dict(zip(all_symbols, all_pieces_names))
+    values_wanted = [dict_symb_names[x] for x in wanted_symbols]
+    return values_wanted
+
+    # indexes_init = all_symbols[all_symbols <= 32] - 1
+    # indexes_new = []
+    # indexes_new2 = []
+    # if 409 in all_symbols:
+    #     indexes_new = [32]
+    # if 410 in all_symbols:
+    #     indexes_new2 = [33]
+    # indexes = list(np.concatenate(
+    #     (indexes_init, indexes_new, indexes_new2), axis=None).astype(int))
+    # return(all_pieces_names[indexes])
 
 
 def square_attacked(color, square_to_check, movements, num_movements, brd):
@@ -95,8 +100,23 @@ def square_attacked(color, square_to_check, movements, num_movements, brd):
     pgb = cl.pawn("pawn_g_black", [6, 6], "Active", "black", 23)
     phb = cl.pawn("pawn_h_black", [6, 7], "Active", "black", 24)
 
-    qw_n1 = cl.queen("queen_white_new1", [0, 0], "Active", "white", 409)
-    qw_n2 = cl.queen("queen_white_new2", [0, 0], "Active", "white", 410)
+    qwa = cl.queen("queen_white_a", [0, 0], "Active", "white", 409)
+    qwb = cl.queen("queen_white_b", [0, 0], "Active", "white", 410)
+    qwc = cl.queen("queen_white_c", [0, 0], "Active", "white", 411)
+    qwd = cl.queen("queen_white_d", [0, 0], "Active", "white", 412)
+    qwe = cl.queen("queen_white_e", [0, 0], "Active", "white", 413)
+    qwf = cl.queen("queen_white_f", [0, 0], "Active", "white", 414)
+    qwg = cl.queen("queen_white_g", [0, 0], "Active", "white", 415)
+    qwh = cl.queen("queen_white_h", [0, 0], "Active", "white", 416)
+
+    qba = cl.queen("queen_black_a", [0, 0], "Active", "black", 717)
+    qbb = cl.queen("queen_black_b", [0, 0], "Active", "black", 718)
+    qbc = cl.queen("queen_black_c", [0, 0], "Active", "black", 719)
+    qbd = cl.queen("queen_black_d", [0, 0], "Active", "black", 720)
+    qbe = cl.queen("queen_black_e", [0, 0], "Active", "black", 721)
+    qbf = cl.queen("queen_black_f", [0, 0], "Active", "black", 722)
+    qbg = cl.queen("queen_black_g", [0, 0], "Active", "black", 723)
+    qbh = cl.queen("queen_black_h", [0, 0], "Active", "black", 724)
 
     pieces_flatten = brd.squares.flatten()
     if color == "white":
