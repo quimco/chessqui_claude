@@ -10,7 +10,7 @@ class piece():
     def __init__(self, name, current_position, status, color, symbol):
         self.name = name
         self.current_position = current_position
-        self.status = "Active"
+        self.status = status
         self.color = color
         self.symbol = symbol
 

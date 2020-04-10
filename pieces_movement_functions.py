@@ -37,7 +37,6 @@ def get_position(number, brd):
 
 
 def convert_symbol_to_varnames(wanted_symbols):
-    # TODO: only two extra queens from (paw,pbw) hardcoded. redo
     import numpy as np
     all_pieces_names = np.array(["rqw", "kqw", "bqw", "qw", "kw", "bkw", "kkw", "rkw", "paw", "pbw", "pcw", "pdw", "pew", "pfw", "pgw",
                                  "phw", "pab", "pbb", "pcb", "pdb", "peb", "pfb", "pgb", "phb", "rqb", "kqb", "bqb", "qb", "kb", "bkb", "kkb", "rkb",
@@ -46,17 +45,6 @@ def convert_symbol_to_varnames(wanted_symbols):
     dict_symb_names = dict(zip(all_symbols, all_pieces_names))
     values_wanted = [dict_symb_names[x] for x in wanted_symbols]
     return values_wanted
-
-    # indexes_init = all_symbols[all_symbols <= 32] - 1
-    # indexes_new = []
-    # indexes_new2 = []
-    # if 409 in all_symbols:
-    #     indexes_new = [32]
-    # if 410 in all_symbols:
-    #     indexes_new2 = [33]
-    # indexes = list(np.concatenate(
-    #     (indexes_init, indexes_new, indexes_new2), axis=None).astype(int))
-    # return(all_pieces_names[indexes])
 
 
 def square_attacked(color, square_to_check, movements, num_movements, brd):
@@ -100,23 +88,23 @@ def square_attacked(color, square_to_check, movements, num_movements, brd):
     pgb = cl.pawn("pawn_g_black", [6, 6], "Active", "black", 23)
     phb = cl.pawn("pawn_h_black", [6, 7], "Active", "black", 24)
 
-    qwa = cl.queen("queen_white_a", [0, 0], "Active", "white", 409)
-    qwb = cl.queen("queen_white_b", [0, 0], "Active", "white", 410)
-    qwc = cl.queen("queen_white_c", [0, 0], "Active", "white", 411)
-    qwd = cl.queen("queen_white_d", [0, 0], "Active", "white", 412)
-    qwe = cl.queen("queen_white_e", [0, 0], "Active", "white", 413)
-    qwf = cl.queen("queen_white_f", [0, 0], "Active", "white", 414)
-    qwg = cl.queen("queen_white_g", [0, 0], "Active", "white", 415)
-    qwh = cl.queen("queen_white_h", [0, 0], "Active", "white", 416)
+    qwa = cl.queen("queen_white_a", [7, 0], "Active", "white", 409)
+    qwb = cl.queen("queen_white_b", [7, 1], "Active", "white", 410)
+    qwc = cl.queen("queen_white_c", [7, 2], "Active", "white", 411)
+    qwd = cl.queen("queen_white_d", [7, 3], "Active", "white", 412)
+    qwe = cl.queen("queen_white_e", [7, 4], "Active", "white", 413)
+    qwf = cl.queen("queen_white_f", [7, 5], "Active", "white", 414)
+    qwg = cl.queen("queen_white_g", [7, 6], "Active", "white", 415)
+    qwh = cl.queen("queen_white_h", [7, 7], "Active", "white", 416)
 
     qba = cl.queen("queen_black_a", [0, 0], "Active", "black", 717)
-    qbb = cl.queen("queen_black_b", [0, 0], "Active", "black", 718)
-    qbc = cl.queen("queen_black_c", [0, 0], "Active", "black", 719)
-    qbd = cl.queen("queen_black_d", [0, 0], "Active", "black", 720)
-    qbe = cl.queen("queen_black_e", [0, 0], "Active", "black", 721)
-    qbf = cl.queen("queen_black_f", [0, 0], "Active", "black", 722)
-    qbg = cl.queen("queen_black_g", [0, 0], "Active", "black", 723)
-    qbh = cl.queen("queen_black_h", [0, 0], "Active", "black", 724)
+    qbb = cl.queen("queen_black_b", [0, 1], "Active", "black", 718)
+    qbc = cl.queen("queen_black_c", [0, 2], "Active", "black", 719)
+    qbd = cl.queen("queen_black_d", [0, 3], "Active", "black", 720)
+    qbe = cl.queen("queen_black_e", [0, 4], "Active", "black", 721)
+    qbf = cl.queen("queen_black_f", [0, 5], "Active", "black", 722)
+    qbg = cl.queen("queen_black_g", [0, 6], "Active", "black", 723)
+    qbh = cl.queen("queen_black_h", [0, 7], "Active", "black", 724)
 
     pieces_flatten = brd.squares.flatten()
     if color == "white":
@@ -153,14 +141,14 @@ def capture_piece(captured_pieces, captured_piece, all_pieces):
             piece.status = "Inactive"
 
 
-def update_movements(old_pos, new_pos, symbol, movements, num_movements, pgn_mov):
+def update_movements(old_pos, new_pos, symbol, movements, num_movements, pgn_mov, game_num_move):
     movements.loc[num_movements] = [symbol, num_movements,
-                                    old_pos[0], old_pos[1], new_pos[0], new_pos[1], pgn_mov]
+                                    old_pos[0], old_pos[1], new_pos[0], new_pos[1], pgn_mov, game_num_move]
     print("Movements so far:")
     print(movements)
 
 
-def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, captured_pieces, movements, promoted_piece, rkw, rqw, rkb, rqb, pgn_mov):
+def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements,  game_move, turn, captured_pieces, movements, promoted_piece, rkw, rqw, rkb, rqb, pgn_mov, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh):
     is_enpassant_bool = False
     castling_type = ""
     is_castling_bool = False
@@ -180,6 +168,15 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, 
                 if piece_to_move.new_position_posible(wanted_pos, brd.squares, movements, num_movements, brd):
                     is_a_promotion_bool = (piece_to_move.symbol in range(9, 25)) & (
                         (wanted_pos[0] == 0) or (wanted_pos[0] == 7))
+                    # "create" new piece if it's a promotion:
+                    if is_a_promotion_bool:
+                        col_names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
+                        letter = 'w' if turn == 'white' else 'b'
+                        new_piece_name = 'q' + letter + \
+                            col_names[wanted_pos[1]]
+                        promoted_piece = vars()[new_piece_name]
+                        promoted_piece.status = "Active"
+
                     if piece_to_move.new_pos_avoids_check(turn, movements, num_movements, brd, wanted_pos, is_enpassant_bool, castling_type, is_castling_bool, is_a_promotion_bool, promoted_piece):
                         if piece_to_move.color == turn:  # move only if its' your turn
                             # Update turn and number of movement:
@@ -231,8 +228,8 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, 
                                 print("--It's a capture")
 
                             # Update board:
-                            new_piece = brd.update_board(old_pos, new_pos,
-                                                         turn, is_enpassant_bool, piece_to_move.symbol, castling_type, is_castling_bool, is_a_promotion_bool, promoted_piece)
+                            brd.update_board(old_pos, new_pos,
+                                             turn, is_enpassant_bool, piece_to_move.symbol, castling_type, is_castling_bool, is_a_promotion_bool, promoted_piece)
 
                             # update counters:
                             num_movements += 1
@@ -240,12 +237,12 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements, turn, 
                                 turn = "white"
                             else:
                                 turn = "black"
-
+                                game_move += 1
                             # update movements history
                             update_movements(
-                                old_pos, new_pos, piece_to_move.symbol, movements, num_movements, pgn_mov)
+                                old_pos, new_pos, piece_to_move.symbol, movements, num_movements, pgn_mov, game_move)
 
                 else:
                     print("Movement Illegal. please choose another movement")
 
-    return(end_game, num_movements, turn, new_piece, rkw, rqw, rkb, rqb)
+    return(end_game, num_movements, game_move, turn, new_piece, rkw, rqw, rkb, rqb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
