@@ -9,7 +9,7 @@ rqw = cl.rook("rook_queen_white", [0, 0], "Active", "white", 1)
 kqw = cl.knight("knight_queen_white", [0, 1], "Active", "white", 2)
 bqw = cl.bishop("bishop_queen_white", [0, 2], "Active", "white", 3)
 qw = cl.queen("queen_white", [0, 3], "Active", "white", 4)
-kw = cl.king_white("king_white", [0, 4], "Active", "white", 5)
+kw = cl.king_white("king_white", [0, 5], "Active", "white", 5)
 bkw = cl.bishop("bishop_king_white", [0, 5], "Active", "white", 6)
 kkw = cl.knight("knight_king_white", [0, 6], "Active", "white", 7)
 rkw = cl.rook("rook_king_white", [0, 7], "Active", "white", 8)
@@ -58,6 +58,32 @@ print(brd.squares)
 
 wanted_pos = [1, 3]
 piece_to_move = bqw
+piece_to_promote = ""
+print("**********************************")
+print("Turn: ", turn)
+print("Number of movements done: ", num_movements)
+end_game, num_movements, turn, new_piece = pm.move_piece(piece_to_move, wanted_pos,
+                                                         brd, all_pieces, num_movements, turn, captured_pieces, movements, piece_to_promote)
+gui.print_board_ascii(brd)
+
+
+captured_pieces = []
+num_movements = 0
+piece_to_promote = "queen"
+all_pieces = [rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
+              phw, rqb, kqb, bqb, qb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb]
+turn = "white"
+brd = br.board()
+movements = pd.DataFrame(columns=[
+                         "piece", "num_mov", "prev_row", "prev_col", "curr_row", "curr_col"], dtype=np.int8)
+
+brd.squares = np.array([[1, 2, 3, 4, 0, 5, 0, 8], [9, 10, 11, 0, 13, 14, 15, 16], [0, 0, 27, 0, 0, 28, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [
+                       0, 0, 0, 0, 0, 0, 0, 0], [17, 18, 19, 20, 21, 22, 23, 24], [25, 26, 0, 0, 29, 30, 31, 32]])
+
+print(brd.squares)
+
+wanted_pos = [0, 4]
+piece_to_move = kw
 piece_to_promote = ""
 print("**********************************")
 print("Turn: ", turn)

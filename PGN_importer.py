@@ -32,7 +32,7 @@ def import_games(game_number):
         all_games3.append(li)
 
     all_movements = []
-    for counter, value in enumerate(all_games3[game_number - 1]):
+    for counter, value in enumerate(all_games3[(game_number - 1)]):
         vals_in_value = str.split(value, ".")
         val = vals_in_value[len(vals_in_value) - 1]
         all_movements.append(val)
@@ -207,8 +207,6 @@ def play_game(pgn_movements):
     brd.squares = np.array([[1, 2, 3, 4, 5, 6, 7, 8], [9, 10, 11, 12, 13, 14, 15, 16], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [
         0, 0, 0, 0, 0, 0, 0, 0], [17, 18, 19, 20, 21, 22, 23, 24], [25, 26, 27, 28, 29, 30, 31, 32]], dtype=np.int32)
     col_names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
-    df = pd.DataFrame(columns=[
-        "piece_type", "piece_name", "new_row", "new_col", "color", "num_movements", "game_num_move"])
     d = dict({'K': ['king', 'k'], 'Q': ['queen', 'q'], 'B': [
         'bishop', 'b'], 'N': ['knight', 'k'], 'R': ['rook', 'r']})
     movements = pd.DataFrame(columns=[
@@ -320,7 +318,7 @@ def play_game(pgn_movements):
                 gui.print_board_ascii(brd)
 
         elif not mov[0].islower():
-            if mov == 'O-O':
+            if (mov == 'O-O') or (mov == 'O-O+'):
                 piece_type = "king"
                 new_row = row_king_castle
                 new_col = col_king_castle
@@ -330,7 +328,7 @@ def play_game(pgn_movements):
                                                                                                                                                                                          brd, all_pieces, num_movements, game_move, turn, captured_pieces, movements, piece_to_promote, rkw, rqw, rkb, rqb, mov, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
                 gui.print_board_ascii(brd)
 
-            elif mov == 'O-O-O':
+            elif (mov == 'O-O-O') or (mov == 'O-O-O+'):
                 piece_type = "king"
                 new_row = row_queen_castle
                 new_col = col_queen_castle
@@ -388,7 +386,4 @@ def play_game(pgn_movements):
                                                                                                                                                                                             brd, all_pieces, num_movements, game_move, turn, captured_pieces, movements, piece_to_promote, rkw, rqw, rkb, rqb, mov, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
                     gui.print_board_ascii(brd)
 
-        df.loc[num_movements-1] = [piece_type, piece_name,
-                                   new_row,  new_col, color, num_movements, game_move]
-    print(df)
-    return(df)
+    return(movements)
