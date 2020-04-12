@@ -52,7 +52,7 @@ def get_piece_name(mov, color, new_position, board_status, movements, num_moveme
             if pgn_2nd_symbol.isdigit():
                 row1 = pm.get_position(2, brd)[0]
                 row2 = pm.get_position(7, brd)[0]
-                row_original = int(pgn_2nd_symbol)
+                row_original = int(pgn_2nd_symbol) - 1
                 if row1 == row_original:
                     piece_name = 'kqw'
                 elif row2 == row_original:
@@ -76,7 +76,7 @@ def get_piece_name(mov, color, new_position, board_status, movements, num_moveme
             if pgn_2nd_symbol.isdigit():
                 row1 = pm.get_position(26, brd)[0]
                 row2 = pm.get_position(31, brd)[0]
-                row_original = int(pgn_2nd_symbol)
+                row_original = int(pgn_2nd_symbol) - 1
                 if row1 == row_original:
                     piece_name = 'kqb'
                 elif row2 == row_original:
@@ -113,13 +113,22 @@ def get_piece_name(mov, color, new_position, board_status, movements, num_moveme
 
     if (pgn_symbol == 'R') & (color == "white"):
         if rqw.new_position_posible(new_position, board_status, movements, num_movements, brd) & rkw.new_position_posible(new_position, board_status, movements, num_movements, brd):
-            col1 = pm.get_position(1, brd)[1]
-            col2 = pm.get_position(8, brd)[1]
-            col_origin = col_names.index(pgn_2nd_symbol)
-            if col1 == col_origin:
-                piece_name = 'rqw'
-            elif col2 == col_origin:
-                piece_name = 'rkw'
+            if pgn_2nd_symbol.isdigit():
+                row1 = pm.get_position(1, brd)[0]
+                row2 = pm.get_position(8, brd)[0]
+                row_original = int(pgn_2nd_symbol) - 1
+                if row1 == row_original:
+                    piece_name = 'rqw'
+                elif row2 == row_original:
+                    piece_name = 'rkw'
+            elif not pgn_2nd_symbol.isdigit():
+                col1 = pm.get_position(1, brd)[1]
+                col2 = pm.get_position(8, brd)[1]
+                col_original = col_names.index(pgn_2nd_symbol)
+                if col1 == col_original:
+                    piece_name = 'rqw'
+                elif col2 == col_original:
+                    piece_name = 'rkw'
         elif rqw.new_position_posible(new_position, board_status, movements, num_movements, brd):
             piece_name = 'rqw'
         elif rkw.new_position_posible(new_position, board_status, movements, num_movements, brd):
@@ -128,13 +137,22 @@ def get_piece_name(mov, color, new_position, board_status, movements, num_moveme
             print("Movement illegal. No Rook available for this movement")
     if (pgn_symbol == 'R') & (color == "black"):
         if rqb.new_position_posible(new_position, board_status, movements, num_movements, brd) & rkb.new_position_posible(new_position, board_status, movements, num_movements, brd):
-            col1 = pm.get_position(25, brd)[1]
-            col2 = pm.get_position(32, brd)[1]
-            col_origin = col_names.index(pgn_2nd_symbol)
-            if col1 == col_origin:
-                piece_name = 'rqb'
-            elif col2 == col_origin:
-                piece_name = 'rkb'
+            if pgn_2nd_symbol.isdigit():
+                row1 = pm.get_position(25, brd)[0]
+                row2 = pm.get_position(32, brd)[0]
+                row_original = int(pgn_2nd_symbol) - 1
+                if row1 == row_original:
+                    piece_name = 'rqb'
+                elif row2 == row_original:
+                    piece_name = 'rkb'
+            elif not pgn_2nd_symbol.isdigit():
+                col1 = pm.get_position(25, brd)[1]
+                col2 = pm.get_position(32, brd)[1]
+                col_original = col_names.index(pgn_2nd_symbol)
+                if col1 == col_original:
+                    piece_name = 'rqb'
+                elif col2 == col_original:
+                    piece_name = 'rkb'
         elif rqb.new_position_posible(new_position, board_status, movements, num_movements, brd):
             piece_name = 'rqb'
         elif rkb.new_position_posible(new_position, board_status, movements, num_movements, brd):
@@ -186,7 +204,6 @@ def play_game(pgn_movements):
     game_move = 0
     turn = "white"
     brd = br.board()
-    # TODO: !! No idea why, if I don't define nrd.squares outside board class, deepcopy of board in function new_pos_avoids_check doesn't work --> Investigate
     brd.squares = np.array([[1, 2, 3, 4, 5, 6, 7, 8], [9, 10, 11, 12, 13, 14, 15, 16], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [
         0, 0, 0, 0, 0, 0, 0, 0], [17, 18, 19, 20, 21, 22, 23, 24], [25, 26, 27, 28, 29, 30, 31, 32]], dtype=np.int32)
     col_names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
