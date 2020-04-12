@@ -5,70 +5,47 @@ import classes as cl
 import gui as gui
 import pandas as pd
 
-#ff = "./pgn/Aronian.pgn"
-ff = "./pgn/test_promotion.pgn"
-ftext = open(ff, "r")
-all_text = ftext.read().splitlines()
 
-size = len(all_text)
-idx_list = [idx + 1 for idx, val in
-            enumerate(all_text) if val == '']
-res = [all_text[i: j] for i, j in
-       zip([0] + idx_list, idx_list +
-           ([size] if idx_list[-1] != size else []))]
+def import_games(game_number):
 
-all_games_notation = (list(res[i] for i in range(1, len(res), 2)))
+    GAMES_FILENAME = "./pgn/Aronian.pgn"
+    #ff = "./pgn/test_promotion.pgn"
+    ftext = open(GAMES_FILENAME, "r")
+    all_text = ftext.read().splitlines()
 
-all_games2 = []
-for game in all_games_notation:
-    all_games2.append(" ". join(game))
-all_games3 = []
-for gg in all_games2:
-    li = list(gg.split(" "))
-    #del li[-3:]
-    all_games3.append(li)
+    size = len(all_text)
+    idx_list = [idx + 1 for idx, val in
+                enumerate(all_text) if val == '']
+    res = [all_text[i: j] for i, j in
+           zip([0] + idx_list, idx_list +
+               ([size] if idx_list[-1] != size else []))]
 
-white_movements = []
-black_movements = []
-all_movements = []
-for counter, value in enumerate(all_games3[0]):
-    vals_in_value = str.split(value, ".")
-    val = vals_in_value[len(vals_in_value) - 1]
-    if counter % 2 == 0:
-        white_movements.append(val)
-    else:
-        black_movements.append(val)
-    all_movements.append(val)
+    all_games_notation = (list(res[i] for i in range(1, len(res), 2)))
 
-print(all_movements)
-all_movements = list(filter(None, all_movements))
+    all_games2 = []
+    for game in all_games_notation:
+        all_games2.append(" ". join(game))
+    all_games3 = []
+    for gg in all_games2:
+        li = list(gg.split(" "))
+        del li[-3:]
+        all_games3.append(li)
 
-print(all_movements)
-ftext.close()
-
-
-captured_pieces = []
-num_movements = 0
-game_move = 0
-turn = "white"
-brd = br.board()
-# TODO: !! No idea why, if I don't define nrd.squares outside board class, deepcopy of board in function new_pos_avoids_check doesn't work --> Investigate
-brd.squares = np.array([[1, 2, 3, 4, 5, 6, 7, 8], [9, 10, 11, 12, 13, 14, 15, 16], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [
-    0, 0, 0, 0, 0, 0, 0, 0], [17, 18, 19, 20, 21, 22, 23, 24], [25, 26, 27, 28, 29, 30, 31, 32]], dtype=np.int32)
-col_names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
-df = pd.DataFrame(columns=[
-    "piece_type", "piece_name", "new_row", "new_col", "color", "num_movements", "game_num_move"])
-d = dict({'K': ['king', 'k'], 'Q': ['queen', 'q'], 'B': [
-    'bishop', 'b'], 'N': ['knight', 'k'], 'R': ['rook', 'r']})
-movements = pd.DataFrame(columns=[
-    "piece", "num_mov", "prev_row", "prev_col", "curr_row", "curr_col", "pgn_movement", "game_num_move"])
-piece_to_promote = ""
+    all_movements = []
+    for counter, value in enumerate(all_games3[game_number - 1]):
+        vals_in_value = str.split(value, ".")
+        val = vals_in_value[len(vals_in_value) - 1]
+        all_movements.append(val)
+    all_movements = list(filter(None, all_movements))
+    ftext.close()
+    return all_movements
 
 
 def get_piece_name(mov, color, new_position, board_status, movements, num_movements, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
                    phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh):
     pgn_symbol = mov[0]
     pgn_2nd_symbol = mov[1]
+    col_names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
 
     if (pgn_symbol == 'N') & (color == "white"):
         if kqw.new_position_posible(new_position, board_status, movements, num_movements, brd) & kkw.new_position_posible(new_position, board_status, movements, num_movements, brd):
@@ -188,6 +165,7 @@ def get_piece_name(mov, color, new_position, board_status, movements, num_moveme
 
 
 def get_all_pawns_in_col(col_letter, board_status, turn):
+    col_names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
     pawns_symbols = board_status[:, col_names.index(col_letter)]
     pawns_names = pm.convert_symbol_to_varnames(
         pawns_symbols[pawns_symbols != 0])
@@ -201,7 +179,25 @@ def get_all_pawns_in_col(col_letter, board_status, turn):
     return(pawn_names)
 
 
-def convert_pgn_to_own(pgn_movements, brd, num_movements, game_move, turn, captured_pieces, movements, piece_to_promote):
+def play_game(pgn_movements):
+    # init variables
+    captured_pieces = []
+    num_movements = 0
+    game_move = 0
+    turn = "white"
+    brd = br.board()
+    # TODO: !! No idea why, if I don't define nrd.squares outside board class, deepcopy of board in function new_pos_avoids_check doesn't work --> Investigate
+    brd.squares = np.array([[1, 2, 3, 4, 5, 6, 7, 8], [9, 10, 11, 12, 13, 14, 15, 16], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [
+        0, 0, 0, 0, 0, 0, 0, 0], [17, 18, 19, 20, 21, 22, 23, 24], [25, 26, 27, 28, 29, 30, 31, 32]], dtype=np.int32)
+    col_names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
+    df = pd.DataFrame(columns=[
+        "piece_type", "piece_name", "new_row", "new_col", "color", "num_movements", "game_num_move"])
+    d = dict({'K': ['king', 'k'], 'Q': ['queen', 'q'], 'B': [
+        'bishop', 'b'], 'N': ['knight', 'k'], 'R': ['rook', 'r']})
+    movements = pd.DataFrame(columns=[
+        "piece", "num_mov", "prev_row", "prev_col", "curr_row", "curr_col", "pgn_movement", "game_num_move"])
+    piece_to_promote = ""
+
     rqw = cl.rook("rook_queen_white", [0, 0], "Active", "white", 1)
     kqw = cl.knight("knight_queen_white", [0, 1], "Active", "white", 2)
     bqw = cl.bishop("bishop_queen_white", [0, 2], "Active", "white", 3)
@@ -379,7 +375,3 @@ def convert_pgn_to_own(pgn_movements, brd, num_movements, game_move, turn, captu
                                    new_row,  new_col, color, num_movements, game_move]
     print(df)
     return(df)
-
-
-convert_pgn_to_own(all_movements, brd,
-                   num_movements, game_move, turn, captured_pieces, movements, piece_to_promote)
