@@ -20,7 +20,7 @@ First approach to a Chess Move Generator with the purpose of learning Python and
 - I'm a Chess fan
 
 ## Note:
-This project is being developed during the COVID-19 pandemia. Basically, is a good way to stay intellectually active, learn new skills, and stay psychologycally strong during the confinement (29 days so far and counting... take care and STAY HOME!)
+This project is being developed during the COVID-19 pandemia. Basically, is a good way to stay intellectually active, learn new skills, and stay psychologycally strong during the confinement (31 days so far and counting... take care and STAY HOME!)
 
 
 ## Ongoing / Next:
@@ -36,5 +36,5 @@ import PGN_importer as pg
 game_movs = pg.import_games(2)
 
 # PLay the game.
-pg.play_game(game_movs)
+pg.play_game(game_movs, 1)
 ```
