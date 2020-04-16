@@ -270,6 +270,11 @@ def play_game(pgn_movements, halt_time):
     all_pieces = [rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
                   phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb]
 
+    board_to_show = np.zeros((8, 8), dtype=np.int32)
+    for i in range(0, 8):
+        board_to_show[i, ] = brd.squares[7-i, ]
+    prev_brd = board_to_show
+
     for mov in pgn_movements:
         if num_movements % 2 == 0:
             row_king_castle = 0
@@ -300,8 +305,7 @@ def play_game(pgn_movements, halt_time):
                         print('***** No pawn available for that movement!')
                 end_game, num_movements, game_move,  turn, new_piece, rkw, rqw, rkb, rqb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh = pm.move_piece(vars()[piece_name], new_position,
                                                                                                                                                                                          brd, all_pieces, num_movements, game_move, turn, captured_pieces, movements, piece_to_promote, rkw, rqw, rkb, rqb, mov, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-                gui.print_board_ascii(brd, halt_time)
-
+                prev_brd = gui.print_board_ascii(prev_brd, brd, halt_time)
             elif mov[1] == 'x':
                 new_row = int(mov[3]) - 1
                 new_col = col_names.index(mov[2])
@@ -315,7 +319,7 @@ def play_game(pgn_movements, halt_time):
                         print('***** No pawn available for that movement!')
                 end_game, num_movements, game_move,  turn, new_piece, rkw, rqw, rkb, rqb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh = pm.move_piece(vars()[piece_name], new_position,
                                                                                                                                                                                          brd, all_pieces, num_movements, game_move, turn, captured_pieces, movements, piece_to_promote, rkw, rqw, rkb, rqb, mov, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-                gui.print_board_ascii(brd, halt_time)
+                prev_brd = gui.print_board_ascii(prev_brd, brd, halt_time)
 
         elif not mov[0].islower():
             if (mov == 'O-O') or (mov == 'O-O+'):
@@ -326,7 +330,7 @@ def play_game(pgn_movements, halt_time):
                 new_position = [new_row, new_col]
                 end_game, num_movements, game_move,  turn, new_piece, rkw, rqw, rkb, rqb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh = pm.move_piece(vars()[piece_name], new_position,
                                                                                                                                                                                          brd, all_pieces, num_movements, game_move, turn, captured_pieces, movements, piece_to_promote, rkw, rqw, rkb, rqb, mov, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-                gui.print_board_ascii(brd, halt_time)
+                prev_brd = gui.print_board_ascii(prev_brd, brd, halt_time)
 
             elif (mov == 'O-O-O') or (mov == 'O-O-O+'):
                 piece_type = "king"
@@ -336,7 +340,7 @@ def play_game(pgn_movements, halt_time):
                 new_position = [new_row, new_col]
                 end_game, num_movements, game_move,  turn, new_piece, rkw, rqw, rkb, rqb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh = pm.move_piece(vars()[piece_name], new_position,
                                                                                                                                                                                          brd, all_pieces, num_movements, game_move, turn, captured_pieces, movements, piece_to_promote, rkw, rqw, rkb, rqb, mov, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-                gui.print_board_ascii(brd, halt_time)
+                prev_brd = gui.print_board_ascii(prev_brd, brd, halt_time)
 
             else:
                 piece_type = d[mov[0]][0]
@@ -350,7 +354,8 @@ def play_game(pgn_movements, halt_time):
                             phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
                         end_game, num_movements, game_move,  turn, new_piece, rkw, rqw, rkb, rqb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh = pm.move_piece(vars()[piece_name], new_position,
                                                                                                                                                                                                  brd, all_pieces, num_movements, game_move, turn, captured_pieces, movements, piece_to_promote, rkw, rqw, rkb, rqb, mov, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-                        gui.print_board_ascii(brd, halt_time)
+                        prev_brd = gui.print_board_ascii(
+                            prev_brd, brd, halt_time)
 
                     elif not mov[2].isdigit():
                         if mov[2] != 'x':
@@ -362,7 +367,8 @@ def play_game(pgn_movements, halt_time):
                                 phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
                             end_game, num_movements, game_move,  turn, new_piece, rkw, rqw, rkb, rqb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh = pm.move_piece(vars()[piece_name], new_position,
                                                                                                                                                                                                      brd, all_pieces, num_movements, game_move, turn, captured_pieces, movements, piece_to_promote, rkw, rqw, rkb, rqb, mov, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-                            gui.print_board_ascii(brd, halt_time)
+                            prev_brd = gui.print_board_ascii(
+                                prev_brd, brd, halt_time)
 
                         elif mov[2] == 'x':
                             new_row = int(mov[4]) - 1
@@ -373,7 +379,8 @@ def play_game(pgn_movements, halt_time):
                                 phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
                             end_game, num_movements, game_move, turn, new_piece, rkw, rqw, rkb, rqb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh = pm.move_piece(vars()[piece_name], new_position,
                                                                                                                                                                                                     brd, all_pieces, num_movements, game_move, turn, captured_pieces, movements, piece_to_promote, rkw, rqw, rkb, rqb, mov, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-                            gui.print_board_ascii(brd, halt_time)
+                            prev_brd = gui.print_board_ascii(
+                                prev_brd, brd, halt_time)
 
                 elif mov[1] == 'x':
                     new_row = int(mov[3]) - 1
@@ -384,6 +391,6 @@ def play_game(pgn_movements, halt_time):
                         phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
                     end_game, num_movements, game_move, turn, new_piece, rkw, rqw, rkb, rqb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh = pm.move_piece(vars()[piece_name], new_position,
                                                                                                                                                                                             brd, all_pieces, num_movements, game_move, turn, captured_pieces, movements, piece_to_promote, rkw, rqw, rkb, rqb, mov, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-                    gui.print_board_ascii(brd, halt_time)
+                    prev_brd = gui.print_board_ascii(prev_brd, brd, halt_time)
 
     return(movements)
