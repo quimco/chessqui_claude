@@ -23,8 +23,8 @@ This project is being developed during the COVID-19 pandemia. Basically, is a go
 
 ## Ongoing / Next:
 
-- FEN notation
-- Start Chess Engine
+- Evaluation Modul
+- Search Modul
 
 ## Examples
 ```python
@@ -33,6 +33,7 @@ import PGN_importer as pg
 # Number of game to import from Aronian DDBB of all history games:
 game_movs = pg.import_games(2)
 
-# PLay the game.
-pg.play_game(game_movs, 2)
+# Play the game.
+seconds_sleep = 2
+pg.play_game(game_movs, seconds_sleep)
 ```

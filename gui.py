@@ -2,8 +2,10 @@ import board as br
 import numpy as np
 from os import system
 from time import sleep
+from pieces_movement_functions import convert_simbols_to_letter
 import sys
 import os
+from evaluation import count_pieces
 
 
 def blockPrint():
@@ -15,41 +17,6 @@ def enablePrint():
 
 
 brd = br.board()
-
-string_symbols = [" R ", " N ", " B ", " Q ", " K ", " B ", " N ", " R ", " P ", " P ", " P ", " P ", " P ", " P ",
-                  " P ", " P ", " p ", " p ", " p ", " p ", " p ", " p ", " p ", " p ", " r ", " n ", " b ", " q ", " k ", " b ", " n ", " r "]
-
-
-def convert_simbols_to_letter(board_to_show):
-    str_board = board_to_show.astype(str)
-    for i in range(1, 65):
-        itemindex = np.where(board_to_show == 0)
-        str_board[itemindex] = "   "
-    for i in range(1, 33):
-        itemindex = np.where(board_to_show == i)
-        str_board[itemindex] = string_symbols[i-1]
-        # print(i)
-    # Cases when promoting. We cover all possible cases
-    # TODO: this is highly inefficient. Recode!
-    for i in range(409, 417):
-        itemindex = np.where(board_to_show == i)
-        str_board[itemindex] = " Q "
-    for i in range(509, 517):
-        itemindex = np.where(board_to_show == i)
-        str_board[itemindex] = " N "
-    for i in range(609, 617):
-        itemindex = np.where(board_to_show == i)
-        str_board[itemindex] = " B "
-    for i in range(717, 725):
-        itemindex = np.where(board_to_show == i)
-        str_board[itemindex] = " q "
-    for i in range(817, 825):
-        itemindex = np.where(board_to_show == i)
-        str_board[itemindex] = " n "
-    for i in range(917, 925):
-        itemindex = np.where(board_to_show == i)
-        str_board[itemindex] = " b "
-    return(str_board)
 
 
 def print_ascii_by_one(idx_higlight, curr_state):
@@ -80,6 +47,7 @@ def print_board_ascii(prev_brd, brd, halt_time):
     system('clear')
     enablePrint()
     print_ascii_by_one(idx_higlight, curr_state)
+    print('Position Evaluation: ' + str(count_pieces(board_to_show)))
     sleep(halt_time)
     blockPrint()
     return board_to_show
