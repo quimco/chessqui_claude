@@ -5,7 +5,6 @@ from time import sleep
 from pieces_movement_functions import convert_simbols_to_letter
 import sys
 import os
-from evaluation import count_pieces
 
 
 def blockPrint():
@@ -37,7 +36,7 @@ def print_ascii_by_one(idx_higlight, curr_state):
                     print('|\n' + '+---+---+---+---+---+---+---+---+')
 
 
-def print_board_ascii(prev_brd, brd, halt_time):
+def print_board_ascii(prev_brd, brd, halt_time, position_score):
     board_to_show = np.zeros((8, 8), dtype=np.int32)
     for i in range(0, 8):
         board_to_show[i, ] = brd.squares[7-i, ]
@@ -47,7 +46,7 @@ def print_board_ascii(prev_brd, brd, halt_time):
     system('clear')
     enablePrint()
     print_ascii_by_one(idx_higlight, curr_state)
-    print('Position Evaluation: ' + str(count_pieces(board_to_show)))
+    print('Position Evaluation: ' + str(round(position_score, 2)))
     sleep(halt_time)
     blockPrint()
     return board_to_show
