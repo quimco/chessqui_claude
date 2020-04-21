@@ -7,6 +7,16 @@ import pandas as pd
 from copy import copy
 from copy import deepcopy
 import classes as cl
+import sys
+import os
+
+
+def blockPrint():
+    sys.stdout = open(os.devnull, 'w')
+
+
+def enablePrint():
+    sys.stdout = sys.__stdout__
 
 
 def play_move(piece_symbol, new_position, brd, all_pieces, num_movements,  game_move, turn, captured_pieces, movements, promoted_piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
@@ -17,7 +27,7 @@ def play_move(piece_symbol, new_position, brd, all_pieces, num_movements,  game_
         rqw), copy(kqw), copy(bqw), copy(qw), copy(kw), copy(bkw), copy(kkw), copy(rkw), copy(paw), copy(pbw), copy(pcw), copy(pdw), copy(pew), copy(pfw), copy(pgw), copy(phw), copy(rqb), copy(kqb), copy(bqb), copy(qb), copy(kb), copy(bkb), copy(kkb), copy(rkb), copy(pab), copy(pbb), copy(pcb), copy(pdb), copy(peb), copy(pfb), copy(pgb), copy(
         phb), copy(qwa), copy(qwb), copy(qwc), copy(qwd), copy(qwe), copy(qwf), copy(qwg), copy(qwh), copy(qba), copy(qbb), copy(qbc), copy(qbd), copy(qbe), copy(qbf), copy(qbg), copy(qbh)
 
-    #brd = copy(brd)
+    # brd = copy(brd)
 
     end_game, num_movements, game_move,  turn, new_piece, rkw, rqw, rkb, rqb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh = pm.move_piece(vars()[piece_name], new_position,
                                                                                                                                                                              brd, all_pieces, num_movements, game_move, turn, captured_pieces, movements, promoted_piece, rkw, rqw, rkb, rqb, 'pgn_move_to_setup', qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
@@ -101,17 +111,13 @@ def play_all_moves(movements, num_movements):
     return new_brd
 
 
-def negaMax(depth, movements, num_movements, brd, all_pieces, game_move, promoted_piece, turn, captured_pieces, pgn_mov,  rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
+def negaMax(available_pos_black, available_piece_black, depth, movements, num_movements, brd, all_pieces, game_move, promoted_piece, turn, captured_pieces, pgn_mov,  rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
             phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh):
+    blockPrint()
     maxim = - 1000000000
-    #curr_brd = deepcopy(brd)
-    #curr_brd_status = deepcopy(brd_status)
-    score, available_pos_white, available_pos_black, available_piece_white, available_piece_black = ev.position_evaluation(brd.squares, movements, num_movements, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
-                                                                                                                           phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-    if turn == 'black':
-        score = - score
+
     if (depth == 0):
-        score, available_pos_white, available_pos_black, available_piece_white, available_piece_black = ev.position_evaluation(brd.squares, movements, num_movements, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
+        score, available_pos_white, available_pos_black, available_piece_white, available_piece_black = ev.position_evaluation(brd.squares, movements, num_movements, brd, turn, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
                                                                                                                                phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
         return score
     else:
@@ -119,10 +125,25 @@ def negaMax(depth, movements, num_movements, brd, all_pieces, game_move, promote
             turn == 'black'
             play_move([available_piece_black[ii]], available_pos_black[ii], brd, all_pieces, num_movements, game_move, turn, captured_pieces,
                       movements, promoted_piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-            score = -negaMax(depth - 1, movements, num_movements, brd, all_pieces, game_move, promoted_piece, turn, captured_pieces, pgn_mov,  rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
+            score = -negaMax(available_pos_black, available_piece_black, depth - 1, movements, num_movements, brd, all_pieces, game_move, promoted_piece, turn, captured_pieces, pgn_mov,  rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
                              phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
             brd = play_all_moves(movements[: -1], num_movements - 1)
+
             if (score > maxim):
+                best_piece = available_piece_black[ii]
+                best_movement = available_pos_black[ii]
                 maxim = score
+                enablePrint()
+                print('Best piece so far: ',
+                      pm.convert_symbol_to_varnames([best_piece])[0])
+                print('Best movement so far: ', best_movement)
+                print(maxim)
+                blockPrint()
+        depth = depth - 1
+
+        enablePrint()
+        print('** Final Best piece: ',
+              pm.convert_symbol_to_varnames([best_piece])[0])
+        print('** Final Best movement:', best_movement)
         print(maxim)
         return maxim
