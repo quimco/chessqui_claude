@@ -84,12 +84,16 @@ def count_possible_movements(brd_status, movements, num_movements, brd, rqw, kqw
         pieces_attacking_black)
 
     available_pos_white = []
+    available_piece_white = []
     available_pos_black = []
+    available_piece_black = []
+
     counter = 0
     for piece in pieces_names_white:
         for mov in all_pos:
             if vars()[piece].new_position_posible(mov, brd_status, movements, num_movements, brd):
                 available_pos_white.append(mov)
+                available_piece_white.append(vars()[piece].symbol)
 
         counter += 1
     counter = 0
@@ -97,11 +101,10 @@ def count_possible_movements(brd_status, movements, num_movements, brd, rqw, kqw
         for mov in all_pos:
             if vars()[piece].new_position_posible(mov, brd_status, movements, num_movements, brd):
                 available_pos_black.append(mov)
+                available_piece_black.append(vars()[piece].symbol)
 
         counter += 1
-    num_movements_white = len(available_pos_white)
-    num_movements_black = len(available_pos_black)
-    return num_movements_white, num_movements_black
+    return available_pos_white, available_pos_black, available_piece_white, available_piece_black
 
 
 def position_evaluation(brd_status, movements, num_movements, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
@@ -115,13 +118,15 @@ def position_evaluation(brd_status, movements, num_movements, brd, rqw, kqw, bqw
     num_isolated_pawns_black = count_isolated_pawns(brd_strings, 'black')
     num_doubled_pawns_white = count_doubled_pawns(brd_strings, 'white')
     num_doubled_pawns_black = count_doubled_pawns(brd_strings, 'black')
-    num_movements_white, num_movements_black = count_possible_movements(
+    available_pos_white, available_pos_black, available_piece_white, available_piece_black = count_possible_movements(
         brd_status, movements, num_movements, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
         phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
+    num_movements_white = len(available_pos_white)
+    num_movements_black = len(available_pos_black)
 
     evaluation_score = 200 * (count[' K '] - count[' k ']) + 9 * (count[' Q '] - count[' q ']) + 5 * (count[' R '] - count[' r ']) + \
         3 * ((count[' B '] - count[' b ']) + (count[' N '] - count[' n '])) + 1 * (count[' P '] - count[' p ']) - \
         0.5 * ((num_doubled_pawns_white - num_doubled_pawns_black) + (num_isolated_pawns_white - num_isolated_pawns_black)) + \
         0.1 * (num_movements_white - num_movements_black)
 
-    return evaluation_score
+    return evaluation_score, available_pos_white, available_pos_black, available_piece_white, available_piece_black
