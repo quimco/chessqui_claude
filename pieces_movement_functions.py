@@ -283,4 +283,4 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements,  game_
                 else:
                     print("Movement Illegal. please choose another movement")
 
-    return(end_game, num_movements, game_move, turn, new_piece, rkw, rqw, rkb, rqb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
+    return end_game, num_movements, game_move, turn, new_piece, rkw, rqw, rkb, rqb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh

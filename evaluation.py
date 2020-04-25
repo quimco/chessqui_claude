@@ -123,12 +123,13 @@ def position_evaluation(brd_status, movements, num_movements, brd, turn, rqw, kq
         phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
     num_movements_white = len(available_pos_white)
     num_movements_black = len(available_pos_black)
-
+    available_piece_all = [*available_piece_white, *available_piece_black]
+    available_pos_all = [*available_pos_white, *available_pos_black]
     evaluation_score = 200 * (count[' K '] - count[' k ']) + 9 * (count[' Q '] - count[' q ']) + 5 * (count[' R '] - count[' r ']) + \
         3 * ((count[' B '] - count[' b ']) + (count[' N '] - count[' n '])) + 1 * (count[' P '] - count[' p ']) - \
         0.5 * ((num_doubled_pawns_white - num_doubled_pawns_black) + (num_isolated_pawns_white - num_isolated_pawns_black)) + \
         0.1 * (num_movements_white - num_movements_black)
-    if turn == 'white':  # in our case white is the opposite, as we to evaluate black we look at white
-        evaluation_score = - evaluation_score
+    # if turn == 'black':  # in our case white is the opposite, as we to evaluate black we look at white
+    #    evaluation_score = - evaluation_score
 
-    return evaluation_score, available_pos_white, available_pos_black, available_piece_white, available_piece_black
+    return evaluation_score, available_pos_white, available_pos_black, available_piece_white, available_piece_black, available_pos_all, available_piece_all

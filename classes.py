@@ -518,7 +518,7 @@ class pawn(piece):
                 (new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1))
             # initilize aoerture befor to fales
             self.aperture_before_bool = False
-            if self.is_trying_capture_bool:
+            if self.is_trying_capture_bool & self.position_in_4_bool:
                 # if new position is empty, check if it's enpassant:
                 if super().position_empty(new_position, board_status):
                     # Is there a pawn  apperture before?
@@ -538,7 +538,7 @@ class pawn(piece):
                 (new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1))
             # initilize aoerture befor to fales
             self.aperture_before_bool = False
-            if self.is_trying_capture_bool:
+            if self.is_trying_capture_bool & self.position_in_3_bool:
                 # if new position is empty, check if it's enpassant:
                 if super().position_empty(new_position, board_status):
                     # Is there a pawn  apperture before?
