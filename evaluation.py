@@ -107,7 +107,7 @@ def count_possible_movements(brd_status, movements, num_movements, brd, rqw, kqw
     return available_pos_white, available_pos_black, available_piece_white, available_piece_black
 
 
-def position_evaluation(brd_status, movements, num_movements, brd, turn, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
+def position_evaluation(brd_status, movements, num_movements, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
                         phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh):
     brd_strings = convert_simbols_to_letter(brd_status)
     brd_strings_list = brd_strings.tolist()

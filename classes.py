@@ -21,12 +21,9 @@ class piece():
             return("black")
 
     def new_position(self, new_position, board_status, is_castling_bool, castling_type):
-        print("Current Position: ", self.current_position)
-        print("Wanted New Position: ", new_position)
         if not is_castling_bool:
             self.old_position = self.current_position
             self.current_position = new_position
-            print("New Position: ", self.current_position)
         elif is_castling_bool:
             print("Castling: ", castling_type)
             if castling_type == "king_white_king_side":
@@ -68,7 +65,6 @@ class piece():
         pos_king = get_position(king_symbol, aux_board)
         king_in_check_bool = square_attacked(
             turn, pos_king, movements, num_movements, aux_board)
-        print("Movement avoids check?:", not king_in_check_bool)
         return(not king_in_check_bool)
 
     @classmethod
@@ -86,56 +82,49 @@ class rook(piece):
         super().__init__(name,  current_position, status, color, symbol)
 
     def positions_inbetween(self, new_position, board_status):
-        # TODO: This can be simplified to look for coordinates between two pieces and find they are 0. For ALL PIECES one function
         # Check if there are pieces between current and new position:
         is_horitzontal = new_position[0] == self.current_position[0]
         if is_horitzontal:
             # min and max in order range() to work properly
             first = min(new_position[1], self.current_position[1])
             second = max(new_position[1], self.current_position[1])
-            # bool_seq will only be True at end of loop if all squares are 0:
-            bool_seq = True
+            output = True
             for i in range(first+1, second):
-                bool_seq = bool_seq * \
-                    (board_status[self.current_position[0], i] == 0)
-            return(bool_seq)
+                if (board_status[self.current_position[0], i] != 0):
+                    output = False
+                    break
+            return output
         else:
             # min and max in order range() to work properly
             first = min(new_position[0], self.current_position[0])
             second = max(new_position[0], self.current_position[0])
-            bool_seq = True
+            output = True
             for i in range(first+1, second):
-                bool_seq = bool_seq * \
-                    (board_status[i, self.current_position[1]] == 0)
-            return(bool_seq)
+                if (board_status[i, self.current_position[1]] != 0):
+                    output = False
+                    break
+            return output
 
     def new_position_posible(self, new_position, board_status, movements, num_movements, brd):
-        # Check iw movement can be done
-        self.piece_active_bool = self.status == "Active"
-        # Is the movement within board boundaries?
-        self.boundaries_bool = super().position_within_board(new_position)
-        if not(self.boundaries_bool):
-            print("The rook movement is possible? :", self.boundaries_bool)
-            return(self.piece_active_bool & self.boundaries_bool)
-        else:
-            # Define Rook movements:
+        # Check if movement can be done
+        if self.status == "Active":
             # If one of two coordinates are equal, it means it's moving vertically or horitzontally correctly:
-            self.rook_movement_bool = (new_position[0] == self.current_position[0]) or (
-                new_position[1] == self.current_position[1])
-            # Are there pieces inbetween two positions?
-            self.positions_inbetween_bool = self.positions_inbetween(
-                new_position, board_status)
-            # Is the objective square empty or owned by a piece of different color?
-            if super().position_empty(new_position, board_status):
-                self.pieces_different_colors_bool = True
-            else:
-                self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
-                ).get_color(board_status[self.current_position[0], self.current_position[1]])
-            print("** Movement belongs to piece? :", self.rook_movement_bool)
-            print("** Is the path free? :", self.positions_inbetween_bool)
-            print("** Pieces are of different color? :",
-                  self.pieces_different_colors_bool)
-            return(self.piece_active_bool & self.rook_movement_bool & self.positions_inbetween_bool & self.pieces_different_colors_bool)
+            if (new_position[0] == self.current_position[0]) or (
+                    new_position[1] == self.current_position[1]):
+                # Are there pieces inbetween two positions?
+                if self.positions_inbetween(
+                        new_position, board_status):
+                    # Is the objective square empty or owned by a piece of different color?
+                    if super().position_empty(new_position, board_status):
+                        return(True)
+                    else:
+                        if super().get_color(board_status[new_position[0], new_position[1]]) != super(
+                        ).get_color(board_status[self.current_position[0], self.current_position[1]]):
+                            return(True)
+                        return(False)
+                return(False)
+            return(False)
+        return(False)
 
 
 class knight(piece):
@@ -143,33 +132,27 @@ class knight(piece):
         super().__init__(name,  current_position, status, color, symbol)
 
     def new_position_posible(self, new_position, board_status, movements, num_movements, brd):
-        # Check iw movement can be done
-        # Is the movement within board boundaries?
-        self.piece_active_bool = self.status == "Active"
-        self.boundaries_bool = super().position_within_board(new_position)
-        if not(self.boundaries_bool):
-            print("The knight movement is possible? :", self.boundaries_bool)
-            return(self.piece_active_bool & self.boundaries_bool)
-        else:
+        # Check if movement can be done
+        if self.status == "Active":
             # Define Knight movements:
             # Available movements:
             self.available_coord = [[1, 2], [2, 1], [-1, 2],
                                     [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]]
             self.knight_movement_bool = False
             for coord in self.available_coord:
-                self.knight_movement_bool = self.knight_movement_bool or (new_position[0] == self.current_position[0] + coord[0]
-                                                                          ) & (new_position[1] == self.current_position[1] + coord[1])
-
-            # Is the objective square empty or owned by a piece of different color?
-            if super().position_empty(new_position, board_status):
-                self.pieces_different_colors_bool = True
-            else:
-                self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
-                ).get_color(board_status[self.current_position[0], self.current_position[1]])
-            print("** Movement belongs to piece? :", self.knight_movement_bool)
-            print("** Pieces are of different color? :",
-                  self.pieces_different_colors_bool)
-            return(self.piece_active_bool & self.knight_movement_bool & self.pieces_different_colors_bool)
+                if (new_position[0] == self.current_position[0] + coord[0]) & (new_position[1] == self.current_position[1] + coord[1]):
+                    self.knight_movement_bool = True
+                    break
+            if self.knight_movement_bool:
+                # Is the objective square empty or owned by a piece of different color?
+                if super().position_empty(new_position, board_status):
+                    return True
+                else:
+                    if super().get_color(board_status[new_position[0], new_position[1]]) != super().get_color(board_status[self.current_position[0], self.current_position[1]]):
+                        return True
+                    return False
+            return False
+        return False
 
 
 class bishop(piece):
@@ -178,8 +161,6 @@ class bishop(piece):
         super().__init__(name,  current_position, status, color, symbol)
 
     def positions_inbetween(self, new_position, board_status):
-        # TODO: This can be simplified to look for coordinates between two pieces and find they are 0. For ALL PIECES one function
-        # Check if there are pieces between current and new position:
         all_x = []
         stepx = 1 if new_position[0] > self.current_position[0] else -1
         for i in range(self.current_position[0] + stepx, new_position[0], stepx):
@@ -193,43 +174,29 @@ class bishop(piece):
 
         bool_seq = True
         for k in range(0, len(all_x)):
-            bool_seq = bool_seq * (board_status[all_x[k], all_y[k]] == 0)
+            if (board_status[all_x[k], all_y[k]] != 0):
+                bool_seq = False
+                break
 
         return(bool_seq)
 
     def new_position_posible(self, new_position, board_status, movements, num_movements, brd):
-        # Check iw movement can be done
-        self.piece_active_bool = self.status == "Active"
-
-        # Is the movement within board boundaries?
-        self.boundaries_bool = super().position_within_board(new_position)
-        if not(self.boundaries_bool):
-            print("The bishop movement is possible? :", self.boundaries_bool)
-            return(self.piece_active_bool & self.boundaries_bool)
-        else:
-            # Define bishop movements:
+        # Check if movement can be done
+        if self.status == "Active":
             # Dist in x == Dist in y, in absolute.
-            self.bishop_movement_bool = abs(
-                new_position[0] - self.current_position[0]) == abs(new_position[1] - self.current_position[1])
-            # Are there pieces inbetween two positions? Check only if movement is posible!!
-            if self.bishop_movement_bool:
-                self.positions_inbetween_bool = self.positions_inbetween(
-                    new_position, board_status)
-            else:
-                self.positions_inbetween_bool = False
-
-            # Is the objective square empty or owned by a piece of different color?
-            if super().position_empty(new_position, board_status):
-                self.pieces_different_colors_bool = True
-            else:
-                self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
-                ).get_color(board_status[self.current_position[0], self.current_position[1]])
-
-            print("** Movement belongs to piece? :", self.bishop_movement_bool)
-            print("** Is the path free? :", self.positions_inbetween_bool)
-            print("** Pieces are of different color? :",
-                  self.pieces_different_colors_bool)
-            return(self.piece_active_bool & self.bishop_movement_bool & self.positions_inbetween_bool & self.pieces_different_colors_bool)
+            if abs(new_position[0] - self.current_position[0]) == abs(new_position[1] - self.current_position[1]):
+                # Are there pieces inbetween two positions?
+                if self.positions_inbetween(new_position, board_status):
+                    # Is the objective square empty or owned by a piece of different color?
+                    if super().position_empty(new_position, board_status):
+                        return True
+                    else:
+                        if super().get_color(board_status[new_position[0], new_position[1]]) != super().get_color(board_status[self.current_position[0], self.current_position[1]]):
+                            return True
+                        return False
+                return False
+            return False
+        return False
 
 
 class queen(piece):
@@ -238,7 +205,6 @@ class queen(piece):
         super().__init__(name,  current_position, status, color, symbol)
 
     def positions_inbetween(self, new_position, board_status):
-        # TODO: This can be simplified to look for coordinates between two pieces and find they are 0. For ALL PIECES one function
         # Check if there are pieces between current and new position:
         # First we check if it moves like a rook or like a bishop , and apply its algorithm:
         self.is_rook_like_move = (new_position[0] == self.current_position[0]) or (
@@ -246,26 +212,27 @@ class queen(piece):
         if self.is_rook_like_move:
             is_horitzontal = new_position[0] == self.current_position[0]
             if is_horitzontal:
-                # min and max in order rnage() to work properly
                 first = min(new_position[1], self.current_position[1])
                 second = max(new_position[1], self.current_position[1])
-                # bool_seq will only be True at end of loop if all squares are 0:
-                bool_seq = True
+
+                output = True
                 for i in range(first+1, second):
-                    bool_seq = bool_seq * \
-                        (board_status[self.current_position[0], i] == 0)
-                return(bool_seq)
+                    if (board_status[self.current_position[0], i] != 0):
+                        output = False
+                        break
+                return output
+
             else:
-                # min and max in order rnage() to work properly
                 first = min(new_position[0], self.current_position[0])
                 second = max(new_position[0], self.current_position[0])
-                bool_seq = True
+                output = True
                 for i in range(first+1, second):
-                    bool_seq = bool_seq * \
-                        (board_status[i, self.current_position[1]] == 0)
-            return(bool_seq)
+                    if (board_status[i, self.current_position[1]] != 0):
+                        output = False
+                        break
+                return output
+
         else:
-            # min and max in order range() to work properly
             all_x = []
             stepx = 1 if new_position[0] > self.current_position[0] else -1
             for i in range(self.current_position[0] + stepx, new_position[0], stepx):
@@ -279,20 +246,15 @@ class queen(piece):
 
             bool_seq = True
             for k in range(0, len(all_x)):
-                bool_seq = bool_seq * (board_status[all_x[k], all_y[k]] == 0)
+                if (board_status[all_x[k], all_y[k]] != 0):
+                    bool_seq = False
+                    break
 
             return(bool_seq)
 
     def new_position_posible(self, new_position, board_status, movements, num_movements, brd):
         # Check if movement can be done
-        self.piece_active_bool = self.status == "Active"
-        # Is the movement within board boundaries?
-        self.boundaries_bool = super().position_within_board(new_position)
-        if not(self.boundaries_bool):
-            print("The queen movement is possible? :", self.boundaries_bool)
-            return(self.piece_active_bool & self.boundaries_bool)
-        else:
-            # Define queen movements (Rook-like or Bishop-like):
+        if self.status == "Active":
             # Rook: If one of two coordinates are equal, it means it's moving vertically or horitzontally correctly:
             self.queen_rook_like_movement_bool = (new_position[0] == self.current_position[0]) or (
                 new_position[1] == self.current_position[1])
@@ -301,25 +263,19 @@ class queen(piece):
                 new_position[0] - self.current_position[0]) == abs(new_position[1] - self.current_position[1])
             # move ok if Rook OR Bishop like movement:
             self.queen_movement_bool = self.queen_rook_like_movement_bool or self.queen_bishop_like_movement_bool
-
-            # Are there pieces inbetween two positions? Check only if movement is posible!!
             if self.queen_movement_bool:
-                self.positions_inbetween_bool = self.positions_inbetween(
-                    new_position, board_status)
-            else:
-                self.positions_inbetween_bool = False
-
-            # Is the objective square empty or owned by a piece of different color?
-            if super().position_empty(new_position, board_status):
-                self.pieces_different_colors_bool = True
-            else:
-                self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
-                ).get_color(board_status[self.current_position[0], self.current_position[1]])
-            print("** Movement belongs to piece? :", self.queen_movement_bool)
-            print("** Is the path free? :", self.positions_inbetween_bool)
-            print("** Pieces are of different color? :",
-                  self.pieces_different_colors_bool)
-            return(self.piece_active_bool & self.queen_movement_bool & self.positions_inbetween_bool & self.pieces_different_colors_bool)
+                # Are there pieces inbetween two positions?
+                if self.positions_inbetween(new_position, board_status):
+                    # Is the objective square empty or owned by a piece of different color?
+                    if super().position_empty(new_position, board_status):
+                        return True
+                    else:
+                        if super().get_color(board_status[new_position[0], new_position[1]]) != super().get_color(board_status[self.current_position[0], self.current_position[1]]):
+                            return True
+                        return False
+                return False
+            return False
+        return False
 
 
 class king_white(piece):
@@ -331,86 +287,60 @@ class king_white(piece):
     def is_castling(self, new_position, board_status, movements, num_movements, brd):
         if (self.symbol == 5) & (new_position[1] == 6):
             self.castling_type = "king_white_king_side"
-            # Rule 1: King has not previous moves:
-            self.no_previous_king_moves_bool = not (
-                self.symbol in movements["piece"].values)
-            # Rule 2: Rook has not previous moves:
-            self.no_previous_rook_moves_bool = not (
-                8 in movements["piece"].values)
             # Rule 3: Rook exists (is active)
-            self.rook_exists_bool = (8 in board_status)
-            # Rule 4: King and rook path is free
-            self.path_empty = (board_status[0,
-                                            5] == 0) & (board_status[0, 6] == 0)
-            # Rule 5: King path is not attacked
-            self.path_free_bool = (not square_attacked(self.color, [0, 5], movements, num_movements, brd)) & (
-                not square_attacked(self.color, [0, 6], movements, num_movements, brd))
-            # Rule 6: King is not in check
-            self.not_in_check = not square_attacked(
-                self.color, [0, 4], movements, num_movements, brd)
-            return(self.castling_type, self.no_previous_king_moves_bool & self.no_previous_rook_moves_bool & self.rook_exists_bool & self.path_empty & self.path_free_bool & self.not_in_check)
+            if (8 in board_status):
+                # Rule 4: King and rook path is free
+                if (board_status[0, 5] == 0) & (board_status[0, 6] == 0):
+                    # Rule 1: King has not previous moves:
+                    if not (self.symbol in movements["piece"].values):
+                        # Rule 2: Rook has not previous moves:
+                        if not (8 in movements["piece"].values):
+                            # Rule 6: King is not in check
+                            if not square_attacked(self.color, [0, 4], movements, num_movements, brd):
+                                # Rule 5: King path is not attacked
+                                if (not square_attacked(self.color, [0, 5], movements, num_movements, brd)) & (not square_attacked(self.color, [0, 6], movements, num_movements, brd)):
+                                    return (self.castling_type, True)
+            return (self.castling_type, False)
 
         elif (self.symbol == 5) & (new_position[1] == 2):
             self.castling_type = "king_white_queen_side"
-            # Rule 1: King has not previous moves:
-            self.no_previous_king_moves_bool = not (
-                self.symbol in movements["piece"].values)
-            # Rule 2: Rook has not previous moves:
-            self.no_previous_rook_moves_bool = not (
-                1 in movements["piece"].values)
             # Rule 3: Rook exists (is active)
-            self.rook_exists_bool = (1 in board_status)
-            # Rule 4: King and rook path is free
-            self.path_empty = (board_status[0,
-                                            1] == 0) & (board_status[0, 2] == 0) & (board_status[0, 3] == 0)
-            # Rule 5: King path is not attacked
-            self.path_free_bool = (not square_attacked(self.color, [0, 2], movements, num_movements, brd)) & (
-                not square_attacked(self.color, [0, 3], movements, num_movements, brd))
-            # Rule 6: King is not in check
-            self.not_in_check = not square_attacked(
-                self.color, [0, 4], movements, num_movements, brd)
-
-            return(self.castling_type, self.no_previous_king_moves_bool & self.no_previous_rook_moves_bool & self.rook_exists_bool & self.path_empty & self.path_free_bool & self.not_in_check)
+            if (1 in board_status):
+                # Rule 4: King and rook path is free
+                if (board_status[0, 1] == 0) & (board_status[0, 2] == 0) & (board_status[0, 3] == 0):
+                    # Rule 1: King has not previous moves:
+                    if not (self.symbol in movements["piece"].values):
+                        # Rule 2: Rook has not previous moves:
+                        if not (1 in movements["piece"].values):
+                            # Rule 6: King is not in check
+                            if not square_attacked(self.color, [0, 4], movements, num_movements, brd):
+                                # Rule 5: King path is not attacked
+                                if (not square_attacked(self.color, [0, 2], movements, num_movements, brd)) & (not square_attacked(self.color, [0, 3], movements, num_movements, brd)):
+                                    return (self.castling_type, True)
+            return (self.castling_type, False)
 
         return("", False)
 
     def new_position_posible(self, new_position, board_status, movements, num_movements, brd):
         # Check iw movement can be done
-        self.piece_active_bool = self.status == "Active"
-
-        # Is the movement within board boundaries?
-        self.boundaries_bool = super().position_within_board(new_position)
-        if not(self.boundaries_bool):
-            print("The king movement is possible? :", self.boundaries_bool)
-            return(self.piece_active_bool & self.boundaries_bool)
-        else:
-            # Define king movements: Only one square movement is possible if not castling:
+        if self.status == "Active":
             self.trying_castling_bool = (new_position[0] - self.current_position[0] == 0) & (abs(
                 new_position[1] - self.current_position[1]) == 2)  # movement is lateral and dist == 2
             if not self.trying_castling_bool:
-                self.king_movement_bool = (abs(new_position[0] - self.current_position[0]) in [
-                    0, 1]) and (abs(new_position[1] - self.current_position[1]) in [0, 1])
-
-                # Are there pieces inbetween two positions? not need to check
-                self.positions_inbetween_bool = True
-
-                # Is the objective square empty or owned by a piece of different color?
-                if super().position_empty(new_position, board_status):
-                    self.pieces_different_colors_bool = True
-                else:
-                    self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
-                    ).get_color(board_status[self.current_position[0], self.current_position[1]])
-                print("** Movement belongs to piece? :",
-                      self.king_movement_bool)
-                print("** Is the path free? :", self.positions_inbetween_bool)
-                print("** Pieces are of different color? :",
-                      self.pieces_different_colors_bool)
-                return(self.piece_active_bool & self.king_movement_bool & self.positions_inbetween_bool & self.pieces_different_colors_bool)
+                if (abs(new_position[0] - self.current_position[0]) in [0, 1]) and (abs(new_position[1] - self.current_position[1]) in [0, 1]):
+                    # Is the objective square empty or owned by a piece of different color?
+                    if super().position_empty(new_position, board_status):
+                        return True
+                    else:
+                        if super().get_color(board_status[new_position[0], new_position[1]]) != super().get_color(board_status[self.current_position[0], self.current_position[1]]):
+                            return True
+                        return False
+                return False
             elif self.trying_castling_bool:
-                print("Trying Castling")
                 __, is_castling_bool = self.is_castling(
                     new_position, board_status, movements, num_movements, brd)
-                return(self.piece_active_bool & is_castling_bool)
+                return is_castling_bool
+        return False
 
 
 class king_black(piece):
@@ -422,86 +352,59 @@ class king_black(piece):
     def is_castling(self, new_position, board_status, movements, num_movements, brd):
         if (self.symbol == 29) & (new_position[1] == 6):
             self.castling_type = "king_black_king_side"
-            # Rule 1: King has not previous moves:
-            self.no_previous_king_moves_bool = not (
-                self.symbol in movements["piece"].values)
-            # Rule 2: Rook has not previous moves:
-            self.no_previous_rook_moves_bool = not (
-                32 in movements["piece"].values)
             # Rule 3: Rook exists (is active)
-            self.rook_exists_bool = (32 in board_status)
-            # Rule 4: King and rook path is free
-            self.path_empty = (board_status[7,
-                                            5] == 0) & (board_status[7, 6] == 0)
-            # Rule 5: King path is not attacked
-            self.path_free_bool = (not square_attacked(self.color, [7, 5], movements, num_movements, brd)) & (
-                not square_attacked(self.color, [7, 6], movements, num_movements, brd))
-            # Rule 6: King is not in check
-            self.not_in_check = not square_attacked(
-                self.color, [7, 4], movements, num_movements, brd)
-            return(self.castling_type, self.no_previous_king_moves_bool & self.no_previous_rook_moves_bool & self.rook_exists_bool & self.path_empty & self.path_free_bool & self.not_in_check)
+            if (32 in board_status):
+                # Rule 4: King and rook path is free
+                if (board_status[7, 5] == 0) & (board_status[7, 6] == 0):
+                    # Rule 1: King has not previous moves:
+                    if not (self.symbol in movements["piece"].values):
+                        # Rule 2: Rook has not previous moves:
+                        if not (32 in movements["piece"].values):
+                            # Rule 6: King is not in check
+                            if not square_attacked(self.color, [7, 4], movements, num_movements, brd):
+                                # Rule 5: King path is not attacked
+                                if (not square_attacked(self.color, [7, 5], movements, num_movements, brd)) & (not square_attacked(self.color, [7, 6], movements, num_movements, brd)):
+                                    return (self.castling_type, True)
+            return (self.castling_type, False)
 
         elif (self.symbol == 29) & (new_position[1] == 2):
             self.castling_type = "king_black_queen_side"
-            # Rule 1: King has not previous moves:
-            self.no_previous_king_moves_bool = not (
-                self.symbol in movements["piece"].values)
-            # Rule 2: Rook has not previous moves:
-            self.no_previous_rook_moves_bool = not (
-                25 in movements["piece"].values)
             # Rule 3: Rook exists (is active)
-            self.rook_exists_bool = (25 in board_status)
-            # Rule 4: King and rook path is free
-            self.path_empty = (board_status[7,
-                                            1] == 0) & (board_status[7, 2] == 0) & (board_status[7, 3] == 0)
-            # Rule 5: King path is not attacked
-            self.path_free_bool = (not square_attacked(self.color, [7, 2], movements, num_movements, brd)) & (
-                not square_attacked(self.color, [7, 3], movements, num_movements, brd))
-            # Rule 6: King is not in check
-            self.not_in_check = not square_attacked(
-                self.color, [7, 4], movements, num_movements, brd)
-
-            return(self.castling_type, self.no_previous_king_moves_bool & self.no_previous_rook_moves_bool & self.rook_exists_bool & self.path_empty & self.path_free_bool & self.not_in_check)
-
+            if (25 in board_status):
+                # Rule 4: King and rook path is free
+                if (board_status[7, 1] == 0) & (board_status[7, 2] == 0) & (board_status[7, 3] == 0):
+                    # Rule 1: King has not previous moves:
+                    if not (self.symbol in movements["piece"].values):
+                        # Rule 2: Rook has not previous moves:
+                        if not (25 in movements["piece"].values):
+                            # Rule 6: King is not in check
+                            if not square_attacked(self.color, [7, 4], movements, num_movements, brd):
+                                # Rule 5: King path is not attacked
+                                if (not square_attacked(self.color, [7, 2], movements, num_movements, brd)) & (not square_attacked(self.color, [7, 3], movements, num_movements, brd)):
+                                    return (self.castling_type, True)
+            return (self.castling_type, False)
         return("", False)
 
     def new_position_posible(self, new_position, board_status, movements, num_movements, brd):
-        # Check iw movement can be done
-        self.piece_active_bool = self.status == "Active"
-
-        # Is the movement within board boundaries?
-        self.boundaries_bool = super().position_within_board(new_position)
-        if not(self.boundaries_bool):
-            print("The king movement is possible? :", self.boundaries_bool)
-            return(self.piece_active_bool & self.boundaries_bool)
-        else:
-            # Define king movements: Only one square movement is possible if not castling:
+        # Check if movement can be done
+        if self.status == "Active":
             self.trying_castling_bool = (new_position[0] - self.current_position[0] == 0) & (abs(
                 new_position[1] - self.current_position[1]) == 2)  # movement is lateral and dist == 2
             if not self.trying_castling_bool:
-                self.king_movement_bool = (abs(new_position[0] - self.current_position[0]) in [
-                    0, 1]) and (abs(new_position[1] - self.current_position[1]) in [0, 1])
-
-                # Are there pieces inbetween two positions? not need to check
-                self.positions_inbetween_bool = True
-
-                # Is the objective square empty or owned by a piece of different color?
-                if super().position_empty(new_position, board_status):
-                    self.pieces_different_colors_bool = True
-                else:
-                    self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
-                    ).get_color(board_status[self.current_position[0], self.current_position[1]])
-                print("** Movement belongs to piece? :",
-                      self.king_movement_bool)
-                print("** Is the path free? :", self.positions_inbetween_bool)
-                print("** Pieces are of different color? :",
-                      self.pieces_different_colors_bool)
-                return(self.piece_active_bool & self.king_movement_bool & self.positions_inbetween_bool & self.pieces_different_colors_bool)
+                if (abs(new_position[0] - self.current_position[0]) in [0, 1]) and (abs(new_position[1] - self.current_position[1]) in [0, 1]):
+                    # Is the objective square empty or owned by a piece of different color?
+                    if super().position_empty(new_position, board_status):
+                        return True
+                    else:
+                        if super().get_color(board_status[new_position[0], new_position[1]]) != super().get_color(board_status[self.current_position[0], self.current_position[1]]):
+                            return True
+                        return False
+                return False
             elif self.trying_castling_bool:
-                print("Trying Castling")
                 __, is_castling_bool = self.is_castling(
                     new_position, board_status, movements, num_movements, brd)
-                return(self.piece_active_bool & is_castling_bool)
+                return is_castling_bool
+        return False
 
 
 class pawn(piece):
@@ -512,56 +415,35 @@ class pawn(piece):
     def is_enpassant(self, new_position, board_status, movements, num_movements):
         if self.color == "white":
             # pawn in row 4
-            self.position_in_4_bool = self.current_position[0] == 4
-            # check if it's trying to capture:
-            self.is_trying_capture_bool = (new_position[0] == self.current_position[0] + 1) & (
-                (new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1))
-            # initilize aoerture befor to fales
-            self.aperture_before_bool = False
-            if self.is_trying_capture_bool & self.position_in_4_bool:
-                # if new position is empty, check if it's enpassant:
-                if super().position_empty(new_position, board_status):
-                    # Is there a pawn  apperture before?
-                    self.prev_mov_piece = movements.loc[num_movements, "piece"]
-                    self.prev_mov_distance = movements.loc[num_movements,
-                                                           "curr_row"] - movements.loc[num_movements, "prev_row"]
-                    self.aperture_before_bool = (self.prev_mov_piece in range(
-                        17, 25)) & (self.prev_mov_distance == -2)
-                    print("Is it an enpasssant move?",
-                          self.aperture_before_bool)
-            return(self.position_in_4_bool & self.is_trying_capture_bool & self.aperture_before_bool)
-        elif self.color == "black":
-            # pawn in row 3
-            self.position_in_3_bool = self.current_position[0] == 3
-            # check if it's trying to capture:
-            self.is_trying_capture_bool = (new_position[0] == self.current_position[0] - 1) & (
-                (new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1))
-            # initilize aoerture befor to fales
-            self.aperture_before_bool = False
-            if self.is_trying_capture_bool & self.position_in_3_bool:
-                # if new position is empty, check if it's enpassant:
-                if super().position_empty(new_position, board_status):
-                    # Is there a pawn  apperture before?
-                    self.prev_mov_piece = movements.loc[num_movements, "piece"]
-                    self.prev_mov_distance = movements.loc[num_movements,
-                                                           "curr_row"] - movements.loc[num_movements, "prev_row"]
-                    self.aperture_before_bool = (self.prev_mov_piece in range(
-                        9, 17)) & (self.prev_mov_distance == 2)
-                    print("Is it an enpasssant move?",
-                          self.aperture_before_bool)
-            return(self.position_in_3_bool & self.is_trying_capture_bool & self.aperture_before_bool)
+            if self.current_position[0] == 4:
+                # check if it's trying to capture:
+                if (new_position[0] == self.current_position[0] + 1) & ((new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1)):
+                    if super().position_empty(new_position, board_status):
+                        if movements.loc[num_movements, "piece"] in range(17, 25):
+                            if movements.loc[num_movements, "curr_row"] - movements.loc[num_movements, "prev_row"] == -2:
+                                return True
+                            return False
+                        return False
+                    return False
+                return False
+            return False
+        elif self.color == 'black':
+            if self.current_position[0] == 3:
+                # check if it's trying to capture:
+                if (new_position[0] == self.current_position[0] - 1) & ((new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1)):
+                    if super().position_empty(new_position, board_status):
+                        if movements.loc[num_movements, "piece"] in range(9, 17):
+                            if movements.loc[num_movements, "curr_row"] - movements.loc[num_movements, "prev_row"] == 2:
+                                return True
+                            return False
+                        return False
+                    return False
+                return False
+            return False
 
     def new_position_posible(self, new_position, board_status, movements, num_movements, brd):
         # Check iw movement can be done
-        self.piece_active_bool = self.status == "Active"
-
-        # Is the movement within board boundaries?
-        self.boundaries_bool = super().position_within_board(new_position)
-        if not(self.boundaries_bool):
-            print("The pawn movement is possible? :", self.boundaries_bool)
-            return(self.piece_active_bool & self.boundaries_bool)
-        else:
-            # Define pawn movements:
+        if self.status == "Active":
             if self.color == "white":
                 # check if it's trying to capture:
                 self.is_trying_capture_bool = (new_position[0] == self.current_position[0] + 1) & (
@@ -569,82 +451,77 @@ class pawn(piece):
                 if self.is_trying_capture_bool:
                     if super().position_empty(new_position, board_status):
                         # if new position is empty, capture  possible only if is enpassant:
-                        self.is_enpassant_bool = self.is_enpassant(
-                            new_position, board_status, movements, num_movements)
-                        return(self.piece_active_bool & self.is_enpassant_bool)
+                        return self.is_enpassant(new_position, board_status, movements, num_movements)
                     else:
                         # capture only possible if objective square is occupied by dif color piece:
-                        self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
-                        ).get_color(board_status[self.current_position[0], self.current_position[1]])
-                        self.capture_posible_bool = self.pieces_different_colors_bool
-                        return(self.piece_active_bool & self.capture_posible_bool)
+                        if super().get_color(board_status[new_position[0], new_position[1]]) != super().get_color(board_status[self.current_position[0], self.current_position[1]]):
+                            return True
+                        return False
+
                 else:  # if it is not trying to capture:
-                    # moves only forward
-                    self.moves_forward_bool = (new_position[0] > self.current_position[0]) & (
-                        new_position[1] == self.current_position[1])
-                    # Is the objective square empty?(can't be occupupied as capture is diagonal)
-                    # With this, we are sure that when apply capture function we are only capturing if it is a capture movement
-                    self.position_empty_bool = super().position_empty(new_position, board_status)
-                    print(
-                        "Pawn_ not a capture; Is the target square empty? ", self.position_empty_bool)
-                    # check it moves only in y and one step forward or 2 if first move:
+                    # it's opening:
                     if self.current_position[0] == 1:
-                        # moves only 1 or 2 and forward
-                        self.move_1_or_2_bool = (
-                            new_position[0] - self.current_position[0]) in [1, 2]
-                        self.move_vert_forward_bool = new_position[1] == self.current_position[1]
-                        # to move 2, no pieces in between:
+                        # can only move 1 or 2:
                         if new_position[0] - self.current_position[0] == 2:
                             self.pos_to_check = [
                                 new_position[0] - 1, new_position[1]]
-                            self.move_2_posible_bool = super().position_empty(self.pos_to_check, board_status)
-                            return(self.piece_active_bool & self.move_1_or_2_bool & self.move_vert_forward_bool & self.position_empty_bool & self.move_2_posible_bool & self.moves_forward_bool)
+                            # if opens in 2,  square  between is empty
+                            if super().position_empty(self.pos_to_check, board_status):
+                                # objective position it's empty:
+                                if super().position_empty(new_position, board_status):
+                                    return True
+                                return False
+                            return False
+                        elif new_position[0] - self.current_position[0] == 1:
+                            if super().position_empty(new_position, board_status):
+                                return True
+                            return False
                         else:
-                            return(self.piece_active_bool & self.move_1_or_2_bool & self.move_vert_forward_bool & self.position_empty_bool & self.moves_forward_bool)
+                            return False
+                        return False
                     elif self.current_position[0] != 1:
-                        self.move_1_bool = (
-                            new_position[0] - self.current_position[0]) == 1
-                    return(self.piece_active_bool & self.position_empty_bool & self.moves_forward_bool & self.move_1_bool)
-            elif self.color == "black":
+                        if (new_position[0] - self.current_position[0]) == 1:
+                            if super().position_empty(new_position, board_status):
+                                return True
+                            return False
+                        return False
+            elif self.color == 'black':
                 # check if it's trying to capture:
                 self.is_trying_capture_bool = (new_position[0] == self.current_position[0] - 1) & (
                     (new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1))
                 if self.is_trying_capture_bool:
                     if super().position_empty(new_position, board_status):
                         # if new position is empty, capture  possible only if is enpassant:
-                        self.is_enpassant_bool = self.is_enpassant(
-                            new_position, board_status, movements, num_movements)
-                        return(self.piece_active_bool & self.is_enpassant_bool)
+                        return self.is_enpassant(new_position, board_status, movements, num_movements)
                     else:
                         # capture only possible if objective square is occupied by dif color piece:
-                        self.pieces_different_colors_bool = super().get_color(board_status[new_position[0], new_position[1]]) != super(
-                        ).get_color(board_status[self.current_position[0], self.current_position[1]])
-                        self.capture_posible_bool = self.pieces_different_colors_bool
-                        return(self.piece_active_bool & self.capture_posible_bool)
+                        if super().get_color(board_status[new_position[0], new_position[1]]) != super().get_color(board_status[self.current_position[0], self.current_position[1]]):
+                            return True
+                        return False
+
                 else:  # if it is not trying to capture:
-                    # moves only forward
-                    self.moves_forward_bool = (new_position[0] < self.current_position[0]) & (
-                        new_position[1] == self.current_position[1])
-                    # Is the objective square empty?(can't be occupupied as capture is diagonal)
-                    # With this, we are sure that when apply capture function we are only capturing if it is a capture movement
-                    self.position_empty_bool = super().position_empty(new_position, board_status)
-                    print(
-                        "Pawn_ not a capture; Is the target square empty? ", self.position_empty_bool)
-                    # check it moves only in y and one step forward or 2 if first move:
+                    # it's opening:
                     if self.current_position[0] == 6:
-                        # moves only 1 or 2 and forward
-                        self.move_1_or_2_bool = (
-                            new_position[0] - self.current_position[0]) in [-1, -2]
-                        self.move_vert_forward_bool = new_position[1] == self.current_position[1]
-                        # to move 2, no pieces in between:
-                        if new_position[0] - self.current_position[0] == -2:
+                        # can only move 1 or 2:
+                        if new_position[0] - self.current_position[0] == - 2:
                             self.pos_to_check = [
                                 new_position[0] + 1, new_position[1]]
-                            self.move_2_posible_bool = super().position_empty(self.pos_to_check, board_status)
-                            return(self.piece_active_bool & self.move_1_or_2_bool & self.move_vert_forward_bool & self.position_empty_bool & self.move_2_posible_bool & self.moves_forward_bool)
-                        else:
-                            return(self.piece_active_bool & self.move_1_or_2_bool & self.move_vert_forward_bool & self.position_empty_bool & self.moves_forward_bool)
+                            # if opens in 2,  square  between is empty
+                            if super().position_empty(self.pos_to_check, board_status):
+                                # objective position it's empty:
+                                if super().position_empty(new_position, board_status):
+                                    return True
+                                return False
+                            return False
+                        elif new_position[0] - self.current_position[0] == - 1:
+                            if super().position_empty(new_position, board_status):
+                                return True
+                            return False
+                        return False
                     elif self.current_position[0] != 6:
-                        self.move_1_bool = (
-                            new_position[0] - self.current_position[0]) == -1
-                    return(self.piece_active_bool & self.position_empty_bool & self.moves_forward_bool & self.move_1_bool)
+                        if (new_position[0] - self.current_position[0]) == - 1:
+                            if super().position_empty(new_position, board_status):
+                                return True
+                            return False
+                        return False
+        return False

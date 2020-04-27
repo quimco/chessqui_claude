@@ -1,10 +1,10 @@
 # Chess_Programming
 
-First approach to a Chess Move Generator.
+First approach to a Chess Engine.
 
 ## Main goal:
 
-- Implement a Chess Move Generator from scratch
+- Implement a Chess Move Generator and Chess Engine from scratch
 
 ## Conditions:
 
@@ -18,7 +18,7 @@ First approach to a Chess Move Generator.
 - I'm a Chess fan
 
 ## Note:
-This project is being developed during the COVID-19 pandemia. Basically, is a good way to stay intellectually active, learn new skills, and stay psychologycally strong during the confinement (33 days so far and counting... take care and STAY HOME!)
+This project is being developed during the COVID-19 pandemia. Basically, is a good way to stay intellectually active, learn new skills, and stay psychologycally strong during the confinement (43 days so far and counting... take care and STAY HOME!)
 
 
 ## Ongoing / Next:
