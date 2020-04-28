@@ -180,8 +180,10 @@ def capture_piece(captured_pieces, captured_piece, all_pieces):
 
 
 def update_movements(old_pos, new_pos, symbol, movements, num_movements, pgn_mov, game_num_move):
-    movements.loc[num_movements] = [symbol, num_movements,
-                                    old_pos[0], old_pos[1], new_pos[0], new_pos[1], pgn_mov, game_num_move]
+    movements.loc[num_movements, movements.columns] = [symbol, num_movements,
+                                                       old_pos[0], old_pos[1], new_pos[0], new_pos[1], pgn_mov, game_num_move]
+    # movements.append([symbol, num_movements, old_pos[0], old_pos[1],
+    #                  new_pos[0], new_pos[1], pgn_mov, game_num_move])
 
 
 def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements,  game_move, turn, captured_pieces, movements, promoted_piece, rkw, rqw, rkb, rqb, pgn_mov, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh):
@@ -275,6 +277,10 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements,  game_
                                 turn = "black"
                                 game_move += 1
                             # update movements history
+                            # movements.loc[num_movements, movements.columns] = [
+                            #    piece_to_move.symbol, num_movements, old_pos[0], old_pos[1], new_pos[0], new_pos[1], pgn_mov, game_move]
+                            # movements.append(
+                            #    [piece_to_move.symbol, num_movements, old_pos[0], old_pos[1], new_pos[0], new_pos[1], pgn_mov, game_move])
                             update_movements(
                                 old_pos, new_pos, piece_to_move.symbol, movements, num_movements, pgn_mov, game_move)
 

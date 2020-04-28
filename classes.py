@@ -15,9 +15,13 @@ class piece():
         self.symbol = symbol
 
     def get_color(self, symbol):
-        if symbol in range(1, 17) or symbol in range(400, 700):
+        if symbol in range(1, 17):
             return("white")
-        elif symbol in range(17, 33) or symbol in range(700, 1000):
+        elif symbol in range(17, 33):
+            return("black")
+        elif symbol in range(400, 700):
+            return("white")
+        elif symbol in range(700, 1000):
             return("black")
 
     def new_position(self, new_position, board_status, is_castling_bool, castling_type):
