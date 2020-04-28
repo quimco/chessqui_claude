@@ -1,3 +1,4 @@
+from functools import lru_cache
 import cProfile
 import re
 import evaluation as ev
@@ -169,8 +170,6 @@ def play_move(piece, mov, brd, all_pieces, num_movements, game_move, turn, captu
         rqw), copy(kqw), copy(bqw), copy(qw), copy(kw), copy(bkw), copy(kkw), copy(rkw), copy(paw), copy(pbw), copy(pcw), copy(pdw), copy(pew), copy(pfw), copy(pgw), copy(phw), copy(rqb), copy(kqb), copy(bqb), copy(qb), copy(kb), copy(bkb), copy(kkb), copy(rkb), copy(pab), copy(pbb), copy(pcb), copy(pdb), copy(peb), copy(pfb), copy(pgb), copy(
         phb), copy(qwa), copy(qwb), copy(qwc), copy(qwd), copy(qwe), copy(qwf), copy(qwg), copy(qwh), copy(qba), copy(qbb), copy(qbc), copy(qbd), copy(qbe), copy(qbf), copy(qbg), copy(qbh)
 
-    # brd = copy(brd)
-
     end_game, num_movements, game_move,  turn, new_piece, rkw, rqw, rkb, rqb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh = pm.move_piece(piece, mov,
                                                                                                                                                                              brd, all_pieces, num_movements, game_move, turn, captured_pieces, movements, promoted_piece, rkw, rqw, rkb, rqb, 'pgn_move_to_setup', qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
     return(num_movements)
@@ -216,29 +215,24 @@ piece_to_move = []
 best_move = []
 
 
-def minimax(depth, maximizingPlayer, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh):
+def minimax(depth, alpha, beta, maximizingPlayer, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh):
     # blockPrint()
 
     if depth == 0:
         score, available_pos_white, available_pos_black, available_piece_white, available_piece_black, available_pos_all, available_piece_all = ev.position_evaluation(
             brd.squares, movements, num_movements, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
         enablePrint()
-        # print(brd.squares)
-        # print(score)
-        # print(turn)
-        # sleep(0.3)
         blockPrint()
         return score, brd
     if maximizingPlayer:
         turn = 'white'
-        valor = -math.inf
         pos_pieces, pos_movs = calculate_all_possible_moves(turn, movements, num_movements, brd, game_move, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
                                                             phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
         for piece, move in zip(pos_pieces, pos_movs):
             turn = 'white'
             num_movements = play_move(piece, move, brd, all_pieces, num_movements, game_move, turn, captured_pieces, movements, promoted_piece,
                                       rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-            score, brd = minimax(depth - 1, False, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb,
+            score, brd = minimax(depth - 1, alpha, beta, False, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb,
                                  bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
 
             piece.current_position = piece.old_position
@@ -246,40 +240,36 @@ def minimax(depth, maximizingPlayer, piece_to_move, best_move, movements, num_mo
             num_movements = num_movements - 1
             brd = play_all_moves(
                 movements, num_movements, initial_board, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-            # valor = max(score, valor)
-            if score > valor:
+            if score >= beta:
+                piece_to_move = piece
+                best_move = move
+                return beta, brd
+            if score > alpha:
                 # update valor with score:
-                valor = score
+                alpha = score
                 piece_to_move = piece
                 best_move = move
                 enablePrint()
-                print(valor)
+                print(alpha)
                 print(piece_to_move.name)
                 print(best_move)
                 blockPrint()
 
-        return valor, brd
+        return alpha, brd
 
     else:
         turn = 'black'
-        valor = math.inf
+        #beta = math.inf
         pos_pieces, pos_movs = calculate_all_possible_moves(turn, movements, num_movements, brd, game_move,  rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
                                                             phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
 
         for piece, move in zip(pos_pieces, pos_movs):
             turn = 'black'
-            # play move of piece (piece, mov)
-            # rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh = copy(
-            #     rqw), copy(kqw), copy(bqw), copy(qw), copy(kw), copy(bkw), copy(kkw), copy(rkw), copy(paw), copy(pbw), copy(pcw), copy(pdw), copy(pew), copy(pfw), copy(pgw), copy(phw), copy(rqb), copy(kqb), copy(bqb), copy(qb), copy(kb), copy(bkb), copy(kkb), copy(rkb), copy(pab), copy(pbb), copy(pcb), copy(pdb), copy(peb), copy(pfb), copy(pgb), copy(
-            #     phb), copy(qwa), copy(qwb), copy(qwc), copy(qwd), copy(qwe), copy(qwf), copy(qwg), copy(qwh), copy(qba), copy(qbb), copy(qbc), copy(qbd), copy(qbe), copy(qbf), copy(qbg), copy(qbh)
-
-            # end_game, num_movements, game_move,  turn, new_piece, rkw, rqw, rkb, rqb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh = pm.move_piece(
-            #     piece, move, brd, all_pieces, num_movements, game_move, turn, captured_pieces, movements, promoted_piece, rkw, rqw, rkb, rqb, 'pgn_move_to_setup', qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
             num_movements = play_move(piece, move, brd, all_pieces, num_movements, game_move, turn, captured_pieces, movements, promoted_piece,
                                       rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
 
             # calulate score
-            score, brd = minimax(depth - 1, True, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb,
+            score, brd = minimax(depth - 1, alpha, beta, True, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb,
                                  bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
 
             piece.current_position = piece.old_position
@@ -287,19 +277,14 @@ def minimax(depth, maximizingPlayer, piece_to_move, best_move, movements, num_mo
             num_movements = num_movements - 1
             brd = play_all_moves(
                 movements, num_movements, initial_board, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-            # valor = min(score, valor)
-            if score < valor:
+            if score <= alpha:
+                return alpha, brd
+            if score < beta:
                 # update valor with score:
-                valor = score
-                # enablePrint()
-                # print(valor)
-                # print(piece_to_move)
-                # print(best_move)
-                # blockPrint()
-
-        return valor, brd
+                beta = score
+        return beta, brd
 
 
-# valor, brd = minimax(2, True, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb,
-#                     bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-cProfile.run('minimax(2, True, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)', 'restats2')
+valor, brd = minimax(3, True, -math.inf, math.inf, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb,
+                     bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
+#cProfile.run('minimax(3, -math.inf, math.inf, True, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)', 'restats3_depth3_alphabeta_cache')
