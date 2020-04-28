@@ -1,3 +1,4 @@
+from functools import lru_cache
 import cProfile
 import re
 import evaluation as ev
@@ -214,15 +215,23 @@ piece_to_move = []
 best_move = []
 
 
-def minimax(depth, alpha, beta, maximizingPlayer, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh):
+# @lru_cache(maxsize=None)
+def minimax(depth, alpha, beta, maximizingPlayer, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh, cache_score=[], cache_pos=[]):
     # blockPrint()
 
     if depth == 0:
-        score, available_pos_white, available_pos_black, available_piece_white, available_piece_black, available_pos_all, available_piece_all = ev.position_evaluation(
-            brd.squares, movements, num_movements, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-        enablePrint()
-        blockPrint()
-        return score, brd
+        brd_sq_flat = list(brd.squares.flatten())
+        if brd_sq_flat in cache_pos:
+            idx = cache_pos.index(brd_sq_flat)
+            return cache_score[idx], brd
+        else:
+            score, available_pos_white, available_pos_black, available_piece_white, available_piece_black, available_pos_all, available_piece_all = ev.position_evaluation(
+                brd.squares, movements, num_movements, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
+            enablePrint()
+            blockPrint()
+            cache_score.append(score)
+            cache_pos.append(brd_sq_flat)
+            return score, brd
     if maximizingPlayer:
         turn = 'white'
         pos_pieces, pos_movs = calculate_all_possible_moves(turn, movements, num_movements, brd, game_move, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
@@ -284,6 +293,6 @@ def minimax(depth, alpha, beta, maximizingPlayer, piece_to_move, best_move, move
         return beta, brd
 
 
-valor, brd = minimax(3, -math.inf, math.inf, True, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb,
-                     bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-#cProfile.run('minimax(3, -math.inf, math.inf, True, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)', 'restats3_depth3_alphabeta_cache')
+# valor, brd = minimax(3, -math.inf, math.inf, True, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb,
+#                     bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
+cProfile.run('minimax(4, -math.inf, math.inf, True, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)', 'restats3_depth3_alphabeta_cache')
