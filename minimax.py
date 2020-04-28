@@ -1,4 +1,3 @@
-from functools import lru_cache
 import cProfile
 import re
 import evaluation as ev
@@ -285,6 +284,6 @@ def minimax(depth, alpha, beta, maximizingPlayer, piece_to_move, best_move, move
         return beta, brd
 
 
-valor, brd = minimax(3, True, -math.inf, math.inf, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb,
+valor, brd = minimax(3, -math.inf, math.inf, True, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb,
                      bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
 #cProfile.run('minimax(3, -math.inf, math.inf, True, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)', 'restats3_depth3_alphabeta_cache')
