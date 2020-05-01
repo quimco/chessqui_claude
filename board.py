@@ -35,13 +35,6 @@ class board():
                 self.squares[7, 2] = 29
                 self.squares[7, 3] = 25
         elif is_a_promotion:
-            # self.prom_piece = pm.create_piece_promoted(
-            #     promoted_piece, piece_code, new_position)
-            # self.squares[old_position[0], old_position[1]] = 0
-            # self.squares[new_position[0], new_position[1]
-            #              ] = self.prom_piece.symbol
-            # return(self.prom_piece)
             self.squares[old_position[0], old_position[1]] = 0
             self.squares[new_position[0],
                          new_position[1]] = promoted_piece.symbol
-        # return("")

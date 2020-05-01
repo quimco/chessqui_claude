@@ -1,3 +1,6 @@
+import pandas as pd
+
+
 def create_piece_promoted(new_piece_name, pawn_code, new_position):
     import classes as cl
     row = new_position[0]
@@ -5,24 +8,24 @@ def create_piece_promoted(new_piece_name, pawn_code, new_position):
     if row == 7:
         color = "white"
         if new_piece_name == "queen":
-            new_piece = cl.queen("queen_new", [row, col], "Active", color, int(
+            new_piece = cl.queen("queen_new", [row, col], [row, col], "Active", color, int(
                 str(40) + str(pawn_code)))
         elif new_piece_name == "knight":
-            new_piece = cl.knight("knight_new", [row, col], "Active", color, int(
+            new_piece = cl.knight("knight_new", [row, col], [row, col], "Active", color, int(
                 str(50) + str(pawn_code)))
         elif new_piece_name == "bishop":
-            new_piece = cl.bishop("bishop_new", [row, col], "Active", color, int(
+            new_piece = cl.bishop("bishop_new", [row, col], [row, col], "Active", color, int(
                 str(60) + str(pawn_code)))
     elif row == 0:
         color = "black"
         if new_piece_name == "queen":
-            new_piece = cl.queen("queen_new", [row, col], "Active", color, int(
+            new_piece = cl.queen("queen_new", [row, col], [row, col], "Active", color, int(
                 str(70) + str(pawn_code)))
         elif new_piece_name == "knight":
-            new_piece = cl.knight("knight_new", [row, col], "Active", color, int(
+            new_piece = cl.knight("knight_new", [row, col], [row, col], "Active", color, int(
                 str(80) + str(pawn_code)))
         elif new_piece_name == "bishop":
-            new_piece = cl.bishop("bishop_new", [row, col], "Active", color, int(
+            new_piece = cl.bishop("bishop_new", [row, col], [row, col], "Active", color, int(
                 str(90) + str(pawn_code)))
 
     return(new_piece)
@@ -90,59 +93,61 @@ def square_attacked(color, square_to_check, movements, num_movements, brd):
     # TODO: How can initilize pieces and aviod this:
     import classes as cl
     import numpy as np
-    rqw = cl.rook("rook_queen_white", [0, 0], "Active", "white", 1)
-    kqw = cl.knight("knight_queen_white", [0, 1], "Active", "white", 2)
-    bqw = cl.bishop("bishop_queen_white", [0, 2], "Active", "white", 3)
-    qw = cl.queen("queen_white", [0, 3], "Active", "white", 4)
-    kw = cl.king_white("king_white", [0, 4], "Active", "white", 5)
-    bkw = cl.bishop("bishop_king_white", [0, 5], "Active", "white", 6)
-    kkw = cl.knight("knight_king_white", [0, 6], "Active", "white", 7)
-    rkw = cl.rook("rook_king_white", [0, 7], "Active", "white", 8)
+    rqw = cl.rook("rook_queen_white", [0, 0], [0, 0], "Active", "white", 1)
+    kqw = cl.knight("knight_queen_white", [0, 1], [0, 1], "Active", "white", 2)
+    bqw = cl.bishop("bishop_queen_white", [0, 2], [0, 2], "Active", "white", 3)
+    qw = cl.queen("queen_white", [0, 3], [0, 3], "Active", "white", 4)
+    kw = cl.king_white("king_white", [0, 4], [0, 4], "Active", "white", 5)
+    bkw = cl.bishop("bishop_king_white", [5, 1], [5, 1], "Active", "white", 6)
+    kkw = cl.knight("knight_king_white", [0, 6], [0, 6], "Active", "white", 7)
+    rkw = cl.rook("rook_king_white", [0, 7], [0, 7], "Active", "white", 8)
 
-    paw = cl.pawn("pawn_a_white", [1, 0], "Active", "white", 9)
-    pbw = cl.pawn("pawn_b_white", [1, 1], "Active", "white", 10)
-    pcw = cl.pawn("pawn_c_white", [1, 2], "Active", "white", 11)
-    pdw = cl.pawn("pawn_d_white", [1, 3], "Active", "white", 12)
-    pew = cl.pawn("pawn_e_white", [1, 4], "Active", "white", 13)
-    pfw = cl.pawn("pawn_f_white", [1, 5], "Active", "white", 14)
-    pgw = cl.pawn("pawn_g_white", [1, 6], "Active", "white", 15)
-    phw = cl.pawn("pawn_h_white", [1, 7], "Active", "white", 16)
+    paw = cl.pawn("pawn_a_white", [1, 0], [1, 0], "Active", "white", 9)
+    pbw = cl.pawn("pawn_b_white", [1, 1], [1, 1], "Active", "white", 10)
+    pcw = cl.pawn("pawn_c_white", [1, 2], [1, 2], "Active", "white", 11)
+    pdw = cl.pawn("pawn_d_white", [1, 2], [1, 2], "Active", "white", 12)
+    pew = cl.pawn("pawn_e_white", [1, 4], [1, 4], "Active", "white", 13)
+    pfw = cl.pawn("pawn_f_white", [1, 5], [1, 5], "Active", "white", 14)
+    pgw = cl.pawn("pawn_g_white", [1, 6], [1, 6], "Active", "white", 15)
+    phw = cl.pawn("pawn_h_white", [1, 7], [1, 7], "Active", "white", 16)
 
-    rqb = cl.rook("rook_queen_black", [7, 0], "Active", "black", 25)
-    kqb = cl.knight("knight_queen_black", [7, 1], "Active", "black", 26)
-    bqb = cl.bishop("bishop_queen_black", [7, 2], "Active", "black", 27)
-    qb = cl.queen("queen_black", [7, 3], "Active", "black", 28)
-    kb = cl.king_black("king_black", [7, 4], "Active", "black", 29)
-    bkb = cl.bishop("bishop_king_black", [7, 5], "Active", "black", 30)
-    kkb = cl.knight("knight_king_black", [7, 6], "Active", "black", 31)
-    rkb = cl.rook("rook_king_black", [7, 7], "Active", "black", 32)
+    rqb = cl.rook("rook_queen_black", [7, 0], [7, 0], "Active", "black", 25)
+    kqb = cl.knight("knight_queen_black", [6, 0], [
+                    6, 0], "Active", "black", 26)
+    bqb = cl.bishop("bishop_queen_black", [6, 2], [
+                    6, 2], "Active", "black", 27)
+    qb = cl.queen("queen_black", [7, 3], [7, 3], "Active", "black", 28)
+    kb = cl.king_black("king_black", [7, 4], [7, 4], "Active", "black", 29)
+    bkb = cl.bishop("bishop_king_black", [7, 5], [7, 5], "Active", "black", 30)
+    kkb = cl.knight("knight_king_black", [7, 6], [7, 6], "Active", "black", 31)
+    rkb = cl.rook("rook_king_black", [7, 7], [7, 7], "Active", "black", 32)
 
-    pab = cl.pawn("pawn_a_black", [6, 0], "Active", "black", 17)
-    pbb = cl.pawn("pawn_b_black", [6, 1], "Active", "black", 18)
-    pcb = cl.pawn("pawn_c_black", [6, 2], "Active", "black", 19)
-    pdb = cl.pawn("pawn_d_black", [6, 3], "Active", "black", 20)
-    peb = cl.pawn("pawn_e_black", [6, 4], "Active", "black", 21)
-    pfb = cl.pawn("pawn_f_black", [6, 5], "Active", "black", 22)
-    pgb = cl.pawn("pawn_g_black", [6, 6], "Active", "black", 23)
-    phb = cl.pawn("pawn_h_black", [6, 7], "Active", "black", 24)
+    pab = cl.pawn("pawn_a_black", [6, 0], [6, 0], "Active", "black", 17)
+    pbb = cl.pawn("pawn_b_black", [6, 1], [6, 1], "Active", "black", 18)
+    pcb = cl.pawn("pawn_c_black", [6, 2], [6, 2], "Active", "black", 19)
+    pdb = cl.pawn("pawn_d_black", [6, 3], [6, 3], "Active", "black", 20)
+    peb = cl.pawn("pawn_e_black", [6, 4], [6, 4], "Active", "black", 21)
+    pfb = cl.pawn("pawn_f_black", [6, 5], [6, 5], "Active", "black", 22)
+    pgb = cl.pawn("pawn_g_black", [6, 6], [6, 6], "Active", "black", 23)
+    phb = cl.pawn("pawn_h_black", [6, 7], [6, 7], "Active", "black", 24)
 
-    qwa = cl.queen("queen_white_a", [7, 0], "Active", "white", 409)
-    qwb = cl.queen("queen_white_b", [7, 1], "Active", "white", 410)
-    qwc = cl.queen("queen_white_c", [7, 2], "Active", "white", 411)
-    qwd = cl.queen("queen_white_d", [7, 3], "Active", "white", 412)
-    qwe = cl.queen("queen_white_e", [7, 4], "Active", "white", 413)
-    qwf = cl.queen("queen_white_f", [7, 5], "Active", "white", 414)
-    qwg = cl.queen("queen_white_g", [7, 6], "Active", "white", 415)
-    qwh = cl.queen("queen_white_h", [7, 7], "Active", "white", 416)
+    qwa = cl.queen("queen_white_a", [7, 0], [7, 0], "Inactive", "white", 409)
+    qwb = cl.queen("queen_white_b", [7, 1], [7, 1], "Inactive", "white", 410)
+    qwc = cl.queen("queen_white_c", [7, 2], [7, 2], "Inactive", "white", 411)
+    qwd = cl.queen("queen_white_d", [7, 3], [7, 3], "Inactive", "white", 412)
+    qwe = cl.queen("queen_white_e", [7, 4], [7, 4], "Inactive", "white", 413)
+    qwf = cl.queen("queen_white_f", [7, 5], [7, 5], "Inactive", "white", 414)
+    qwg = cl.queen("queen_white_g", [7, 6], [7, 6], "Inactive", "white", 415)
+    qwh = cl.queen("queen_white_h", [7, 7], [7, 7], "Inactive", "white", 416)
 
-    qba = cl.queen("queen_black_a", [0, 0], "Active", "black", 717)
-    qbb = cl.queen("queen_black_b", [0, 1], "Active", "black", 718)
-    qbc = cl.queen("queen_black_c", [0, 2], "Active", "black", 719)
-    qbd = cl.queen("queen_black_d", [0, 3], "Active", "black", 720)
-    qbe = cl.queen("queen_black_e", [0, 4], "Active", "black", 721)
-    qbf = cl.queen("queen_black_f", [0, 5], "Active", "black", 722)
-    qbg = cl.queen("queen_black_g", [0, 6], "Active", "black", 723)
-    qbh = cl.queen("queen_black_h", [0, 7], "Active", "black", 724)
+    qba = cl.queen("queen_black_a", [0, 0], [0, 0], "Inactive", "black", 717)
+    qbb = cl.queen("queen_black_b", [0, 1], [0, 1], "Inactive", "black", 718)
+    qbc = cl.queen("queen_black_c", [0, 2], [0, 2], "Inactive", "black", 719)
+    qbd = cl.queen("queen_black_d", [0, 3], [0, 3], "Inactive", "black", 720)
+    qbe = cl.queen("queen_black_e", [0, 4], [0, 4], "Inactive", "black", 721)
+    qbf = cl.queen("queen_black_f", [0, 5], [0, 5], "Inactive", "black", 722)
+    qbg = cl.queen("queen_black_g", [0, 6], [0, 6], "Inactive", "black", 723)
+    qbh = cl.queen("queen_black_h", [0, 7], [0, 7], "Inactive", "black", 724)
 
     pieces_flatten = brd.squares.flatten()
     if color == "white":
@@ -166,9 +171,19 @@ def square_attacked(color, square_to_check, movements, num_movements, brd):
             vars()[piece].symbol, brd)
     square_is_attacked_bool = False
     for piece in pieces_attacking_names:
-        square_is_attacked_bool = square_is_attacked_bool or vars()[piece].new_position_posible(
-            square_to_check, brd.squares, movements, num_movements, brd)
-    return(square_is_attacked_bool)
+        if color == 'white':
+            idx = np.where(brd.squares == 5)
+            brd.squares[idx] = 0
+            square_is_attacked_bool = square_is_attacked_bool or vars()[piece].new_position_posible(
+                square_to_check, brd.squares, movements, num_movements, brd)
+            brd.squares[idx] = 5
+        else:
+            idx = np.where(brd.squares == 29)
+            brd.squares[idx] = 0
+            square_is_attacked_bool = square_is_attacked_bool or vars()[piece].new_position_posible(
+                square_to_check, brd.squares, movements, num_movements, brd)
+            brd.squares[idx] = 29
+    return square_is_attacked_bool
 
 
 def capture_piece(captured_pieces, captured_piece, all_pieces):
@@ -180,19 +195,34 @@ def capture_piece(captured_pieces, captured_piece, all_pieces):
 
 
 def update_movements(old_pos, new_pos, symbol, movements, num_movements, pgn_mov, game_num_move):
-    movements.loc[num_movements, movements.columns] = [symbol, num_movements,
-                                                       old_pos[0], old_pos[1], new_pos[0], new_pos[1], pgn_mov, game_num_move]
+
+    movements.loc[num_movements, ["piece", "num_mov", "prev_row", "prev_col", "curr_row", "curr_col", "pgn_movement", "game_num_move"]] = (symbol, num_movements,
+                                                                                                                                           old_pos[0], old_pos[1], new_pos[0], new_pos[1], pgn_mov, game_num_move)
+    # row_list = []
+    # if num_movements != 1:
+    #     for i in range(num_movements-1):
+    #         row_list.append({"piece": movements.loc[i, "piece"], "num_mov": movements.loc[i, "num_mov"], "prev_row": movements.loc[i, "prev_row"], "prev_col": movements.loc[i, "prev_col"],
+    #                          "curr_row": movements.loc[i, "curr_row"], "curr_col": movements.loc[i, "curr_col"], "pgn_movement": movements.loc[i, "pgn_movement"], "game_num_move": movements.loc[i, "game_num_move"]})
+
+    # dict1 = {"piece": symbol, "num_mov": num_movements, "prev_row": old_pos[0], "prev_col": old_pos[1],
+    #          "curr_row": new_pos[0], "curr_col": new_pos[1], "pgn_movement": pgn_mov, "game_num_move": game_num_move}
+    # row_list.append(dict1)
+    # movements = pd.DataFrame(row_list, columns=[
+    #     "piece", "num_mov", "prev_row", "prev_col", "curr_row", "curr_col", "pgn_movement", "game_num_move"])
+    return movements
     # movements.append([symbol, num_movements, old_pos[0], old_pos[1],
     #                  new_pos[0], new_pos[1], pgn_mov, game_num_move])
 
 
-def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements,  game_move, turn, captured_pieces, movements, promoted_piece, rkw, rqw, rkb, rqb, pgn_mov, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh):
+def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements,  game_move, turn, captured_pieces, movements, pgn_mov, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh):
     is_enpassant_bool = False
     castling_type = ""
     is_castling_bool = False
     end_game = False
     new_piece = ""
     is_a_promotion_bool = False
+    symbol_to_capture = -1
+    promoted_piece = ""
     if piece_to_move == "":  # check if it's tryin to move promoted piece when there has not been promotion actually
         print("Illegal move, there has not been any promotion yet. Try again.")
     else:
@@ -259,8 +289,8 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements,  game_
 
                             # perform capture if needed:
                             if not piece_to_move.position_empty(wanted_pos, brd.squares):
-                                symbol_to_capture = brd.squares[wanted_pos[0],
-                                                                wanted_pos[1]]
+                                symbol_to_capture = int(brd.squares[wanted_pos[0],
+                                                                    wanted_pos[1]])
                                 capture_piece(captured_pieces,
                                               symbol_to_capture, all_pieces)
                                 print("--It's a capture")
@@ -276,15 +306,10 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements,  game_
                             else:
                                 turn = "black"
                                 game_move += 1
-                            # update movements history
-                            # movements.loc[num_movements, movements.columns] = [
-                            #    piece_to_move.symbol, num_movements, old_pos[0], old_pos[1], new_pos[0], new_pos[1], pgn_mov, game_move]
-                            # movements.append(
-                            #    [piece_to_move.symbol, num_movements, old_pos[0], old_pos[1], new_pos[0], new_pos[1], pgn_mov, game_move])
-                            update_movements(
+                            movements = update_movements(
                                 old_pos, new_pos, piece_to_move.symbol, movements, num_movements, pgn_mov, game_move)
 
                 else:
                     print("Movement Illegal. please choose another movement")
 
-    return end_game, num_movements, game_move, turn, new_piece, rkw, rqw, rkb, rqb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh
+    return is_castling_bool, castling_type, is_a_promotion_bool, promoted_piece, is_enpassant_bool, symbol_to_capture, movements, end_game, num_movements, game_move, turn, new_piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh

@@ -7,12 +7,13 @@ from pieces_movement_functions import get_position
 
 class piece():
 
-    def __init__(self, name, current_position, status, color, symbol):
+    def __init__(self, name, initial_position, current_position, status, color, symbol):
         self.name = name
         self.current_position = current_position
         self.status = status
         self.color = color
         self.symbol = symbol
+        self.initial_position = initial_position
 
     def get_color(self, symbol):
         if symbol in range(1, 17):
@@ -82,8 +83,8 @@ class piece():
 
 class rook(piece):
 
-    def __init__(self, name, current_position, status, color, symbol):
-        super().__init__(name,  current_position, status, color, symbol)
+    def __init__(self, name, initial_position, current_position, status, color, symbol):
+        super().__init__(name,  initial_position, current_position, status, color, symbol)
 
     def positions_inbetween(self, new_position, board_status):
         # Check if there are pieces between current and new position:
@@ -132,8 +133,8 @@ class rook(piece):
 
 
 class knight(piece):
-    def __init__(self, name, current_position, status, color, symbol):
-        super().__init__(name,  current_position, status, color, symbol)
+    def __init__(self, name, initial_position, current_position, status, color, symbol):
+        super().__init__(name,  initial_position, current_position, status, color, symbol)
 
     def new_position_posible(self, new_position, board_status, movements, num_movements, brd):
         # Check if movement can be done
@@ -161,8 +162,8 @@ class knight(piece):
 
 class bishop(piece):
 
-    def __init__(self, name, current_position, status, color, symbol):
-        super().__init__(name,  current_position, status, color, symbol)
+    def __init__(self, name, initial_position, current_position, status, color, symbol):
+        super().__init__(name,  initial_position, current_position, status, color, symbol)
 
     def positions_inbetween(self, new_position, board_status):
         all_x = []
@@ -205,8 +206,8 @@ class bishop(piece):
 
 class queen(piece):
 
-    def __init__(self, name, current_position, status, color, symbol):
-        super().__init__(name,  current_position, status, color, symbol)
+    def __init__(self, name, initial_position, current_position, status, color, symbol):
+        super().__init__(name,  initial_position, current_position, status, color, symbol)
 
     def positions_inbetween(self, new_position, board_status):
         # Check if there are pieces between current and new position:
@@ -285,8 +286,8 @@ class queen(piece):
 class king_white(piece):
     from pieces_movement_functions import square_attacked
 
-    def __init__(self, name, current_position, status, color, symbol):
-        super().__init__(name,  current_position, status, color, symbol)
+    def __init__(self, name, initial_position, current_position, status, color, symbol):
+        super().__init__(name,  initial_position, current_position, status, color, symbol)
 
     def is_castling(self, new_position, board_status, movements, num_movements, brd):
         if (self.symbol == 5) & (new_position[1] == 6):
@@ -332,13 +333,15 @@ class king_white(piece):
                 new_position[1] - self.current_position[1]) == 2)  # movement is lateral and dist == 2
             if not self.trying_castling_bool:
                 if (abs(new_position[0] - self.current_position[0]) in [0, 1]) and (abs(new_position[1] - self.current_position[1]) in [0, 1]):
-                    # Is the objective square empty or owned by a piece of different color?
-                    if super().position_empty(new_position, board_status):
-                        return True
-                    else:
-                        if super().get_color(board_status[new_position[0], new_position[1]]) != super().get_color(board_status[self.current_position[0], self.current_position[1]]):
+                    if not square_attacked(self.color, new_position, movements, num_movements, brd):
+                        # Is the objective square empty or owned by a piece of different color?
+                        if super().position_empty(new_position, board_status):
                             return True
-                        return False
+                        else:
+                            if super().get_color(board_status[new_position[0], new_position[1]]) != super().get_color(board_status[self.current_position[0], self.current_position[1]]):
+                                return True
+                            return False
+                    return False
                 return False
             elif self.trying_castling_bool:
                 __, is_castling_bool = self.is_castling(
@@ -350,8 +353,8 @@ class king_white(piece):
 class king_black(piece):
     from pieces_movement_functions import square_attacked
 
-    def __init__(self, name, current_position, status, color, symbol):
-        super().__init__(name,  current_position, status, color, symbol)
+    def __init__(self, name, initial_position, current_position, status, color, symbol):
+        super().__init__(name,  initial_position, current_position, status, color, symbol)
 
     def is_castling(self, new_position, board_status, movements, num_movements, brd):
         if (self.symbol == 29) & (new_position[1] == 6):
@@ -396,13 +399,15 @@ class king_black(piece):
                 new_position[1] - self.current_position[1]) == 2)  # movement is lateral and dist == 2
             if not self.trying_castling_bool:
                 if (abs(new_position[0] - self.current_position[0]) in [0, 1]) and (abs(new_position[1] - self.current_position[1]) in [0, 1]):
-                    # Is the objective square empty or owned by a piece of different color?
-                    if super().position_empty(new_position, board_status):
-                        return True
-                    else:
-                        if super().get_color(board_status[new_position[0], new_position[1]]) != super().get_color(board_status[self.current_position[0], self.current_position[1]]):
+                    if not square_attacked(self.color, new_position, movements, num_movements, brd):
+                        # Is the objective square empty or owned by a piece of different color?
+                        if super().position_empty(new_position, board_status):
                             return True
-                        return False
+                        else:
+                            if super().get_color(board_status[new_position[0], new_position[1]]) != super().get_color(board_status[self.current_position[0], self.current_position[1]]):
+                                return True
+                            return False
+                    return False
                 return False
             elif self.trying_castling_bool:
                 __, is_castling_bool = self.is_castling(
@@ -413,8 +418,8 @@ class king_black(piece):
 
 class pawn(piece):
 
-    def __init__(self, name, current_position, status, color, symbol):
-        super().__init__(name,  current_position, status, color, symbol)
+    def __init__(self, name, initial_position, current_position, status, color, symbol):
+        super().__init__(name,  initial_position, current_position, status, color, symbol)
 
     def is_enpassant(self, new_position, board_status, movements, num_movements):
         if self.color == "white":
