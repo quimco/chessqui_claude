@@ -468,32 +468,35 @@ class pawn(piece):
                         return False
 
                 else:  # if it is not trying to capture:
-                    # it's opening:
-                    if self.current_position[0] == 1:
-                        # can only move 1 or 2:
-                        if new_position[0] - self.current_position[0] == 2:
-                            self.pos_to_check = [
-                                new_position[0] - 1, new_position[1]]
-                            # if opens in 2,  square  between is empty
-                            if super().position_empty(self.pos_to_check, board_status):
-                                # objective position it's empty:
+                    # move only in same column:
+                    if self.current_position[1] == new_position[1]:
+                        # it's opening:
+                        if self.current_position[0] == 1:
+                            # can only move 1 or 2:
+                            if new_position[0] - self.current_position[0] == 2:
+                                self.pos_to_check = [
+                                    new_position[0] - 1, new_position[1]]
+                                # if opens in 2,  square  between is empty
+                                if super().position_empty(self.pos_to_check, board_status):
+                                    # objective position it's empty:
+                                    if super().position_empty(new_position, board_status):
+                                        return True
+                                    return False
+                                return False
+                            elif new_position[0] - self.current_position[0] == 1:
+                                if super().position_empty(new_position, board_status):
+                                    return True
+                                return False
+                            else:
+                                return False
+                            return False
+                        elif self.current_position[0] != 1:
+                            if (new_position[0] - self.current_position[0]) == 1:
                                 if super().position_empty(new_position, board_status):
                                     return True
                                 return False
                             return False
-                        elif new_position[0] - self.current_position[0] == 1:
-                            if super().position_empty(new_position, board_status):
-                                return True
-                            return False
-                        else:
-                            return False
-                        return False
-                    elif self.current_position[0] != 1:
-                        if (new_position[0] - self.current_position[0]) == 1:
-                            if super().position_empty(new_position, board_status):
-                                return True
-                            return False
-                        return False
+                    return False
             elif self.color == 'black':
                 # check if it's trying to capture:
                 self.is_trying_capture_bool = (new_position[0] == self.current_position[0] - 1) & (
@@ -509,28 +512,31 @@ class pawn(piece):
                         return False
 
                 else:  # if it is not trying to capture:
-                    # it's opening:
-                    if self.current_position[0] == 6:
-                        # can only move 1 or 2:
-                        if new_position[0] - self.current_position[0] == - 2:
-                            self.pos_to_check = [
-                                new_position[0] + 1, new_position[1]]
-                            # if opens in 2,  square  between is empty
-                            if super().position_empty(self.pos_to_check, board_status):
-                                # objective position it's empty:
+                    # move only in same column:
+                    if self.current_position[1] == new_position[1]:
+                        # it's opening:
+                        if self.current_position[0] == 6:
+                            # can only move 1 or 2:
+                            if new_position[0] - self.current_position[0] == - 2:
+                                self.pos_to_check = [
+                                    new_position[0] + 1, new_position[1]]
+                                # if opens in 2,  square  between is empty
+                                if super().position_empty(self.pos_to_check, board_status):
+                                    # objective position it's empty:
+                                    if super().position_empty(new_position, board_status):
+                                        return True
+                                    return False
+                                return False
+                            elif new_position[0] - self.current_position[0] == - 1:
                                 if super().position_empty(new_position, board_status):
                                     return True
                                 return False
                             return False
-                        elif new_position[0] - self.current_position[0] == - 1:
-                            if super().position_empty(new_position, board_status):
-                                return True
+                        elif self.current_position[0] != 6:
+                            if (new_position[0] - self.current_position[0]) == - 1:
+                                if super().position_empty(new_position, board_status):
+                                    return True
+                                return False
                             return False
-                        return False
-                    elif self.current_position[0] != 6:
-                        if (new_position[0] - self.current_position[0]) == - 1:
-                            if super().position_empty(new_position, board_status):
-                                return True
-                            return False
-                        return False
+                    return False
         return False
