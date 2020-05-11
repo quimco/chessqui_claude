@@ -430,7 +430,9 @@ class pawn(piece):
                     if super().position_empty(new_position, board_status):
                         if movements.loc[num_movements, "piece"] in range(17, 25):
                             if movements.loc[num_movements, "curr_row"] - movements.loc[num_movements, "prev_row"] == -2:
-                                return True
+                                if movements.loc[num_movements, "curr_col"] == new_position[1]:
+                                    return True
+                                return False
                             return False
                         return False
                     return False
@@ -443,7 +445,9 @@ class pawn(piece):
                     if super().position_empty(new_position, board_status):
                         if movements.loc[num_movements, "piece"] in range(9, 17):
                             if movements.loc[num_movements, "curr_row"] - movements.loc[num_movements, "prev_row"] == 2:
-                                return True
+                                if movements.loc[num_movements, "curr_col"] == new_position[1]:
+                                    return True
+                                return False
                             return False
                         return False
                     return False
