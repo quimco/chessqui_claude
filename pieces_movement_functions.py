@@ -176,24 +176,27 @@ def square_attacked(color, square_to_check, movements, num_movements, brd):
     pieces_attacking_names = convert_symbol_to_varnames(
         pieces_attacking)
 
+    idx_w = np.where(brd.squares == 5)
+    idx_b = np.where(brd.squares == 29)
+
     for piece in pieces_attacking_names:
         vars()[piece].current_position = get_position(
             vars()[piece].symbol, brd)
-    square_is_attacked_bool = False
-    for piece in pieces_attacking_names:
         if color == 'white':
-            idx = np.where(brd.squares == 5)
-            brd.squares[idx] = 0
-            square_is_attacked_bool = square_is_attacked_bool or vars()[piece].new_position_posible(
-                square_to_check, brd.squares, movements, num_movements, brd)
-            brd.squares[idx] = 5
+            brd.squares[idx_w] = 0
+            if vars()[piece].new_position_posible(
+                    square_to_check, brd.squares, movements, num_movements, brd):
+                brd.squares[idx_w] = 5
+                return True
+            brd.squares[idx_w] = 5
         else:
-            idx = np.where(brd.squares == 29)
-            brd.squares[idx] = 0
-            square_is_attacked_bool = square_is_attacked_bool or vars()[piece].new_position_posible(
-                square_to_check, brd.squares, movements, num_movements, brd)
-            brd.squares[idx] = 29
-    return square_is_attacked_bool
+            brd.squares[idx_b] = 0
+            if vars()[piece].new_position_posible(
+                    square_to_check, brd.squares, movements, num_movements, brd):
+                brd.squares[idx_b] = 29
+                return True
+            brd.squares[idx_b] = 29
+    return False
 
 
 def capture_piece(captured_pieces, captured_piece, all_pieces):
