@@ -14,29 +14,29 @@ First approach to a Chess Engine.
 ## Done:
 
 - Chess Move Genarator
-    - Piece movement
-    - Castling
-    - en-passant
-    - Promotion
-    - Check
-    - ASCII GUI
+    - [x] Piece movement
+    - [x] Castling
+    - [x] en-passant
+    - [x] Promotion
+    - [x] Check
+    - [x] ASCII GUI
 
 - Evalution Module
-    - Position Evaluation based on material and movility (Claude Shannon formulation)
+    - [x] Position Evaluation based on material and movility (Claude Shannon formulation)
 
 - Search Module ("AI")
-    - MiniMax search algorithm implemented
-    - Alpha-Pruning implemented
-    - Transpositional tables implemented
+    - [x] MiniMax search algorithm implemented
+    - [x] Alpha-Pruning implemented
+    - [x] Transpositional tables implemented
 
 - Other:
-    - PGN importer
+    - [x] PGN importer
 
 ## Ongoing / Next:
 
-- Improve GUI
-- Imporve Evaluation efficiency
-- Improve play interaction
+- [ ] Improve GUI
+- [ ] Improve Evaluation efficiency
+- [ ] Improve play interaction
 
 
 ## About me:
