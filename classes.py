@@ -68,8 +68,8 @@ class piece():
         else:
             king_symbol = 29
         pos_king = get_position(king_symbol, aux_board)
-        king_in_check_bool = square_attacked(
-            turn, pos_king, movements, num_movements, aux_board)
+        king_in_check_bool = square_attacked(self.symbol,
+                                             turn, pos_king, movements, num_movements, aux_board)
         return(not king_in_check_bool)
 
     @classmethod
@@ -301,9 +301,9 @@ class king_white(piece):
                         # Rule 2: Rook has not previous moves:
                         if not (8 in movements["piece"].values):
                             # Rule 6: King is not in check
-                            if not square_attacked(self.color, [0, 4], movements, num_movements, brd):
+                            if not square_attacked(self.symbol, self.color, [0, 4], movements, num_movements, brd):
                                 # Rule 5: King path is not attacked
-                                if (not square_attacked(self.color, [0, 5], movements, num_movements, brd)) & (not square_attacked(self.color, [0, 6], movements, num_movements, brd)):
+                                if (not square_attacked(self.symbol, self.color, [0, 5], movements, num_movements, brd)) & (not square_attacked(self.symbol, self.color, [0, 6], movements, num_movements, brd)):
                                     return (self.castling_type, True)
             return (self.castling_type, False)
 
@@ -318,9 +318,9 @@ class king_white(piece):
                         # Rule 2: Rook has not previous moves:
                         if not (1 in movements["piece"].values):
                             # Rule 6: King is not in check
-                            if not square_attacked(self.color, [0, 4], movements, num_movements, brd):
+                            if not square_attacked(self.symbol, self.color, [0, 4], movements, num_movements, brd):
                                 # Rule 5: King path is not attacked
-                                if (not square_attacked(self.color, [0, 2], movements, num_movements, brd)) & (not square_attacked(self.color, [0, 3], movements, num_movements, brd)):
+                                if (not square_attacked(self.symbol, self.color, [0, 2], movements, num_movements, brd)) & (not square_attacked(self.symbol, self.color, [0, 3], movements, num_movements, brd)):
                                     return (self.castling_type, True)
             return (self.castling_type, False)
 
@@ -333,14 +333,15 @@ class king_white(piece):
                 new_position[1] - self.current_position[1]) == 2)  # movement is lateral and dist == 2
             if not self.trying_castling_bool:
                 if (abs(new_position[0] - self.current_position[0]) in [0, 1]) and (abs(new_position[1] - self.current_position[1]) in [0, 1]):
-                    if not square_attacked(self.color, new_position, movements, num_movements, brd):
-                        # Is the objective square empty or owned by a piece of different color?
-                        if super().position_empty(new_position, board_status):
+                    # Is the objective square empty or owned by a piece of different color?
+                    if super().position_empty(new_position, board_status):
+                        if not square_attacked(self.symbol, self.color, new_position, movements, num_movements, brd):
                             return True
-                        else:
-                            if super().get_color(board_status[new_position[0], new_position[1]]) != super().get_color(board_status[self.current_position[0], self.current_position[1]]):
+                    else:
+                        if super().get_color(board_status[new_position[0], new_position[1]]) != super().get_color(board_status[self.current_position[0], self.current_position[1]]):
+                            if not square_attacked(self.symbol, self.color, new_position, movements, num_movements, brd):
                                 return True
-                            return False
+                        return False
                     return False
                 return False
             elif self.trying_castling_bool:
@@ -368,9 +369,9 @@ class king_black(piece):
                         # Rule 2: Rook has not previous moves:
                         if not (32 in movements["piece"].values):
                             # Rule 6: King is not in check
-                            if not square_attacked(self.color, [7, 4], movements, num_movements, brd):
+                            if not square_attacked(self.symbol, self.color, [7, 4], movements, num_movements, brd):
                                 # Rule 5: King path is not attacked
-                                if (not square_attacked(self.color, [7, 5], movements, num_movements, brd)) & (not square_attacked(self.color, [7, 6], movements, num_movements, brd)):
+                                if (not square_attacked(self.symbol, self.color, [7, 5], movements, num_movements, brd)) & (not square_attacked(self.symbol, self.color, [7, 6], movements, num_movements, brd)):
                                     return (self.castling_type, True)
             return (self.castling_type, False)
 
@@ -385,9 +386,9 @@ class king_black(piece):
                         # Rule 2: Rook has not previous moves:
                         if not (25 in movements["piece"].values):
                             # Rule 6: King is not in check
-                            if not square_attacked(self.color, [7, 4], movements, num_movements, brd):
+                            if not square_attacked(self.symbol, self.color, [7, 4], movements, num_movements, brd):
                                 # Rule 5: King path is not attacked
-                                if (not square_attacked(self.color, [7, 2], movements, num_movements, brd)) & (not square_attacked(self.color, [7, 3], movements, num_movements, brd)):
+                                if (not square_attacked(self.symbol, self.color, [7, 2], movements, num_movements, brd)) & (not square_attacked(self.symbol, self.color, [7, 3], movements, num_movements, brd)):
                                     return (self.castling_type, True)
             return (self.castling_type, False)
         return("", False)
@@ -399,14 +400,15 @@ class king_black(piece):
                 new_position[1] - self.current_position[1]) == 2)  # movement is lateral and dist == 2
             if not self.trying_castling_bool:
                 if (abs(new_position[0] - self.current_position[0]) in [0, 1]) and (abs(new_position[1] - self.current_position[1]) in [0, 1]):
-                    if not square_attacked(self.color, new_position, movements, num_movements, brd):
-                        # Is the objective square empty or owned by a piece of different color?
-                        if super().position_empty(new_position, board_status):
+                    # Is the objective square empty or owned by a piece of different color?
+                    if super().position_empty(new_position, board_status):
+                        if not square_attacked(self.symbol, self.color, new_position, movements, num_movements, brd):
                             return True
-                        else:
-                            if super().get_color(board_status[new_position[0], new_position[1]]) != super().get_color(board_status[self.current_position[0], self.current_position[1]]):
+                    else:
+                        if super().get_color(board_status[new_position[0], new_position[1]]) != super().get_color(board_status[self.current_position[0], self.current_position[1]]):
+                            if not square_attacked(self.symbol, self.color, new_position, movements, num_movements, brd):
                                 return True
-                            return False
+                        return False
                     return False
                 return False
             elif self.trying_castling_bool:
@@ -453,6 +455,19 @@ class pawn(piece):
                     return False
                 return False
             return False
+
+    def is_attacking(self, new_position):
+        if self.status == "Active":
+            if self.color == "white":
+                # check if it's trying to capture:
+                self.is_trying_capture_bool = (new_position[0] == self.current_position[0] + 1) & (
+                    (new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1))
+                return self.is_trying_capture_bool
+            elif self.color == 'black':
+                # check if it's trying to capture:
+                self.is_trying_capture_bool = (new_position[0] == self.current_position[0] - 1) & (
+                    (new_position[1] == self.current_position[1] + 1) or (new_position[1] == self.current_position[1] - 1))
+                return self.is_trying_capture_bool
 
     def new_position_posible(self, new_position, board_status, movements, num_movements, brd):
         # Check iw movement can be done
