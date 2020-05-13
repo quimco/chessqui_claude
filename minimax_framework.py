@@ -143,7 +143,8 @@ def undo_move(piece, movements, num_movements, is_castling_bool, castling_type, 
             brd.squares[piece.current_position[0],
                         piece.current_position[1]] = 0
             brd.squares[3, piece.current_position[1]] = symbol_to_capture
-            old_pawn = pm.convert_symbol_to_varnames(symbol_to_capture)
+            old_pawn = pm.convert_symbol_to_varnames(
+                [symbol_to_capture])[0]
             vars()[old_pawn].status = "Active"
             piece.current_position[0] = 3
             piece.current_position[1] = piece.old_position[1]
@@ -153,7 +154,8 @@ def undo_move(piece, movements, num_movements, is_castling_bool, castling_type, 
             brd.squares[piece.current_position[0],
                         piece.current_position[1]] = 0
             brd.squares[4, piece.current_position[1]] = symbol_to_capture
-            old_pawn = pm.convert_symbol_to_varnames(symbol_to_capture)
+            old_pawn = pm.convert_symbol_to_varnames(
+                [symbol_to_capture])[0]
             vars()[old_pawn].status = "Active"
             piece.current_position[0] = 4
             piece.current_position[1] = piece.old_position[1]
@@ -182,19 +184,6 @@ def undo_move(piece, movements, num_movements, is_castling_bool, castling_type, 
 
 
 def minimax(depth, alpha, beta, maximizingPlayer, move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh, cache_score=[], cache_pos=[], is_enpassant_bool=False, castling_type="", is_castling_bool=False, is_a_promotion_bool=False,  promoted_piece=""):
-    # if depth == 0:
-    #     brd_sq_flat = list(brd.squares.flatten())
-    #     if brd_sq_flat in cache_pos:
-    #         idx = cache_pos.index(brd_sq_flat)
-
-    #         return cache_score[idx], brd, movements
-    #     else:
-    #         score, available_pos_white, available_pos_black, available_piece_white, available_piece_black, available_pos_all, available_piece_all = ev.position_evaluation(
-    #             brd.squares, movements, num_movements, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-
-    #         cache_score.append(score)
-    #         cache_pos.append(brd_sq_flat)
-    #     return score, brd, movements
     if maximizingPlayer:
         if depth == 0:
             brd_sq_flat = list(brd.squares.flatten())
@@ -226,12 +215,6 @@ def minimax(depth, alpha, beta, maximizingPlayer, move, movements, num_movements
                 return beta, brd, movements
             if score >= alpha:
                 alpha = score
-            # score = max(score, alpha)
-            # alpha = max(alpha, score)
-            # if beta <= alpha:
-            #     return score, brd, movements
-
-        # return score, brd, movements
         return alpha, brd, movements
 
     else:
@@ -244,7 +227,6 @@ def minimax(depth, alpha, beta, maximizingPlayer, move, movements, num_movements
             else:
                 score, available_pos_white, available_pos_black, available_piece_white, available_piece_black, available_pos_all, available_piece_all = ev.position_evaluation(
                     brd.squares, movements, num_movements, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-                #score = - score
                 cache_score.append(score)
                 cache_pos.append(brd_sq_flat)
             return score, brd, movements
@@ -269,11 +251,6 @@ def minimax(depth, alpha, beta, maximizingPlayer, move, movements, num_movements
             if score < beta:
                 beta = score
         return beta, brd, movements
-        #     score = min(score, beta)
-        #     beta = min(beta, score)
-        #     if beta <= alpha:
-        #         return score, brd, movements
-        # return score, brd, movements
 
 
 def minimaxRoot(depth, alpha, beta, maximizingPlayer, move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh, cache_score=[], cache_pos=[], is_enpassant_bool=False, castling_type="", is_castling_bool=False, is_a_promotion_bool=False,  promoted_piece=""):
