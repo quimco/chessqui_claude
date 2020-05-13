@@ -276,14 +276,3 @@ def minimaxRoot(depth, alpha, beta, maximizingPlayer, move, movements, num_movem
             beta = score
 
     return best_piece, best_move, beta
-
-
-# blockPrint()
-# turn = 'white'
-# best_piece, best_move, score = minimaxRoot(2, -math.inf, math.inf, False, move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb,
-#                                            bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)
-# enablePrint()
-# print(score)
-# print(best_piece.name)
-# print(best_move)
-#cProfile.run('minimax(3, -math.inf, math.inf, True, piece_to_move, best_move, movements, num_movements, initial_board, brd, turn, game_move, piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh)', 'restats_depth3_alphabeta_cache_update_movs_ini_pawn_fixed')
