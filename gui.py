@@ -43,10 +43,10 @@ def print_board_ascii(prev_brd, brd, halt_time, position_score):
     brd_change = prev_brd - board_to_show
     idx_higlight = np.where(brd_change != 0)
     curr_state = convert_simbols_to_letter(board_to_show)
-    system('clear')
-    enablePrint()
+    # system('clear')
+    # enablePrint()
     print_ascii_by_one(idx_higlight, curr_state)
-    print('Position Evaluation: ' + str(round(position_score, 2)))
+    #print('Position Evaluation: ' + str(round(position_score, 2)))
     sleep(halt_time)
-    blockPrint()
+    # blockPrint()
     return board_to_show
