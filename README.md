@@ -9,7 +9,35 @@ First approach to a Chess Engine.
 ## Conditions:
 
 - I can look at any Python and programming resource
-- I canot look at any previous chess implementation (this is an intellectual challenge, what's the sense of looking at the solution! :)
+- I cannot look at any previous chess implementation (this is an intellectual challenge, what's the sense of looking at the solution! :)
+
+## Done:
+
+- Chess Move Genarator
+    - Piece movement
+    - Castling
+    - en-passant
+    - Promotion
+    - Check
+    - ASCII GUI
+
+- Evalution Module
+    - Position Evaluation based on material and movility (Claude Shannon formulation)
+
+- Search Module ("AI")
+    - MiniMax search algorithm implemented
+    - Alpha-Pruning implemented
+    - Transpositional tables implemented
+
+- Other:
+    - PGN importer
+
+## Ongoing / Next:
+
+- Improve GUI
+- Imporve Evaluation efficiency
+- Improve play interaction
+
 
 ## About me:
 
@@ -18,22 +46,13 @@ First approach to a Chess Engine.
 - I'm a Chess fan
 
 ## Note:
-This project is being developed during the COVID-19 pandemia. Basically, is a good way to stay intellectually active, learn new skills, and stay psychologycally strong during the confinement (43 days so far and counting... take care and STAY HOME!)
+This project is being developed during the COVID-19 pandemia. Basically, is a good way to stay intellectually active, learn new skills, and stay psychologycally strong during the confinement (60 days so far and counting... take care and STAY HOME!)
 
 
-## Ongoing / Next:
-
-- Evaluation Modul
-- Search Modul
 
 ## Examples
-```python
-import PGN_importer as pg
 
-# Number of game to import from Aronian DDBB of all history games:
-game_movs = pg.import_games(2)
+You can play against the Engine executing $python3 play_framework.py
+Beware that you have to enter your movements in PGN format. By now, you play white, and depth is by default 2 so every machine moves takes 2-10 seconds.
 
-# Play the game.
-seconds_sleep = 2
-pg.play_game(game_movs, seconds_sleep)
-```
+You can also Import PGN games from Aronian Historical DDBB executing $python3 auto_pay.py
