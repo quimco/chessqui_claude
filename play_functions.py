@@ -1,14 +1,17 @@
+# Autor: QUim Coll
+# Defines all functions needed to make movements, including:
+#   get_piece_name: retuns name of piece (ex "kqw" for  Knight Queen White")
+#   get_all_pawns_in_col: return the names of pawns in a column
+#   play: main function to make a move
+
 import numpy as np
-import board as br
 import pieces_movement_functions as pm
-import classes as cl
 import gui as gui
 import pandas as pd
-from evaluation import position_evaluation
-
 
 def get_piece_name(mov, color, new_position, board_status, movements, num_movements, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw,
                    phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh):
+    
     pgn_symbol = mov[0]
     pgn_2nd_symbol = mov[1]
     col_names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']

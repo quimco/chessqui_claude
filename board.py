@@ -1,3 +1,6 @@
+# Autor: Quim Coll
+# Define board as class, with method update_board 
+
 import numpy as np
 import pieces_movement_functions as pm
 

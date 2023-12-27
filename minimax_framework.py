@@ -1,20 +1,12 @@
-from functools import lru_cache
-import cProfile
-import re
+# Autor: Quim Coll
+# Main AI module to make the computer play chess
+# Based on MiniMax search algorithm , with Alpha-Pruning implemented
+
 import evaluation as ev
 import numpy as np
-import board as br
-import pandas as pd
-import classes as cl
 import pieces_movement_functions as pm
-import math
 import sys
 import os
-import itertools
-from os import system
-from time import sleep
-from copy import copy
-from copy import deepcopy
 from config import *
 
 ############################################################################

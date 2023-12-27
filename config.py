@@ -1,3 +1,8 @@
+# Autor: Quim Coll
+# Configuration file for play_framework
+# Initializes all varibales, including pieces
+# Includes 2 test positions, to start in a different configuration if wanted
+
 import numpy as np
 import pandas as pd
 import classes as cl
@@ -6,6 +11,8 @@ import pieces_movement_functions as pm
 from copy import copy
 from copy import deepcopy
 
+
+## Initialize all variables
 
 col_names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
 d = dict({'K': ['king', 'k'], 'Q': ['queen', 'q'], 'B': [
@@ -30,6 +37,8 @@ move = ""
 piece = ""
 brd = br.board()
 initial_board = deepcopy(brd)
+
+## Define 2 test postiions to begin, different from default
 
 test_position1 = False
 test_position2 = False
@@ -166,6 +175,9 @@ elif test_position2:
     qbf = cl.queen("queen_black_f", [0, 5], [0, 5], "Inactive", "black", 722)
     qbg = cl.queen("queen_black_g", [0, 6], [0, 6], "Inactive", "black", 723)
     qbh = cl.queen("queen_black_h", [0, 7], [0, 7], "Inactive", "black", 724)
+
+
+## default position: standard chess
 
 else:
 

@@ -1,6 +1,10 @@
+# Autor: Quim Coll
+# Defines all functions needed to move pieces
+
 import pandas as pd
 
-
+# Handle pawn promotion , creating a new piece (queen, knight, or bishop) when a pawn reaches the opposite end of the board. 
+# It determines the color of the new piece based on the pawn's position, creates the new piece with a unique identifier, and returns the new piece.
 def create_piece_promoted(new_piece_name, pawn_code, new_position):
     import classes as cl
     row = new_position[0]
@@ -30,7 +34,7 @@ def create_piece_promoted(new_piece_name, pawn_code, new_position):
 
     return(new_piece)
 
-
+# This function is used to convert numeric position to algebraic notation
 def get_position(number, brd):
     import numpy as np
     position = np.where(brd.squares == number)
@@ -38,7 +42,7 @@ def get_position(number, brd):
     pos1 = position[1].item()
     return([pos0, pos1])
 
-
+# This function is used 
 def convert_symbol_to_varnames(wanted_symbols):
     import numpy as np
     all_pieces_names = np.array(["rqw", "kqw", "bqw", "qw", "kw", "bkw", "kkw", "rkw", "paw", "pbw", "pcw", "pdw", "pew", "pfw", "pgw",
@@ -87,7 +91,7 @@ def convert_simbols_to_letter(board_to_show):
         str_board[itemindex] = " b "
     return(str_board)
 
-
+# This function is used to define if a square is attacked by a piece of a given color
 def square_attacked(piece_to_check, color, square_to_check, movements, num_movements, brd):
 
     # TODO: How can initilize pieces and aviod this:

@@ -1,4 +1,8 @@
-# Define classes
+# Autor: Quim Coll
+# Define all pieces as classes
+# piece() is the main class to inherit from
+# We have rook(), knight(), bishop(), queen, king_white, king_black and pawn that inherit from piece
+
 
 import numpy as np
 from pieces_movement_functions import square_attacked

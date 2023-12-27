@@ -1,3 +1,6 @@
+# UI Intreface for the chess program
+# Prints ASCII characters in the terminal
+
 import board as br
 import numpy as np
 from os import system
