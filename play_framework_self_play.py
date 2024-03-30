@@ -1,6 +1,7 @@
 # Autor: Quim Coll
-# Main intreface to play chess with the computer
-# Run "play_framework.py" and enjoy!
+# Intreface to play chess  computer vs itself
+# First move is predefined inside code
+# Run "play_framework_self.play.py" and watch!
 
 import numpy as np
 from config import * # Initialize all variables, including pieces and board
