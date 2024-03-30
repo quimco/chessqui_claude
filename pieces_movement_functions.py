@@ -335,6 +335,7 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements,  game_
                                 print("--It's a capture")
 
                             # Update board:
+                            ## this line updates the board!! So, to avoid confusion, we have to return the var brd in this function. Fixed.
                             brd.update_board(old_pos, new_pos,
                                              turn, is_enpassant_bool, piece_to_move.symbol, castling_type, is_castling_bool, is_a_promotion_bool, promoted_piece)
 
@@ -351,4 +352,4 @@ def move_piece(piece_to_move, wanted_pos, brd, all_pieces, num_movements,  game_
                 else:
                     print("Movement Illegal. please choose another movement")
 
-    return is_castling_bool, castling_type, is_a_promotion_bool, promoted_piece, is_enpassant_bool, symbol_to_capture, movements, end_game, num_movements, game_move, turn, new_piece, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh
+    return is_castling_bool, castling_type, is_a_promotion_bool, promoted_piece, is_enpassant_bool, symbol_to_capture, movements, end_game, num_movements, game_move, turn, new_piece, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh
