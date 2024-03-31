@@ -2,6 +2,7 @@
 # Main AI module to make the computer play chess
 # Based on MiniMax search algorithm , with Alpha-Pruning implemented
 
+from math import inf
 import evaluation as ev
 import numpy as np
 import pieces_movement_functions as pm
@@ -267,4 +268,6 @@ def minimaxRoot(depth, alpha, beta, maximizingPlayer, move, movements, num_movem
             best_move = move
             beta = score
 
+        if score == -inf: #Checkmate
+            return best_piece, best_move, beta
     return best_piece, best_move, beta

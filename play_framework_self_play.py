@@ -43,9 +43,13 @@ while not(end_game):
         blockPrint()
         best_piece, best_move, score = minimaxRoot(1, -math.inf, math.inf, True, move, movements, num_movements, initial_board, brd, turn, game_move, piece, *all_pieces_args)
         enablePrint()
+        
         num_movements, movements, is_castling_bool, castling_type, is_a_promotion_bool, promoted_piece, is_enpassant_bool, symbol_to_capture, brd, rqw, kqw, bqw, qw, kw, bkw, kkw, rkw, paw, pbw, pcw, pdw, pew, pfw, pgw, phw, rqb, kqb, bqb, qb, kb, bkb, kkb, rkb, pab, pbb, pcb, pdb, peb, pfb, pgb, phb, qwa, qwb, qwc, qwd, qwe, qwf, qwg, qwh, qba, qbb, qbc, qbd, qbe, qbf, qbg, qbh = play_move(best_piece, best_move, brd, all_pieces, num_movements, game_move, turn, captured_pieces, movements,*all_pieces_args)
         print("Move number: ", num_movements)
         prev_brd = print_board_ascii(prev_brd, brd, halt_time, score)
+        if score == -math.inf:
+            print("Checkmate")
+            break 
     # while True:
     #     try:
     #         break
